@@ -11,14 +11,18 @@ Everything lives in the `show-config` block near the top of `public/xlights/show
 ```json
 {
   "name": "Christmas Light Show",
-  "nights": { "start": "17:30", "end": "21:30" },
+  "schedule": [
+    { "name": "For the Kids", "start": "17:30", "end": "18:00" },
+    { "name": "Christmas Songs", "start": "18:00", "end": "21:30" },
+    { "name": "Lights only", "start": "21:30", "end": "22:00", "music": false }
+  ],
   "season": { "first": "2026-11-28", "last": "2027-01-01" },
   "listen": { "web": "https://player.pulsemesh.io", "fm": "" },
   "songs": [ { "title": "Last Christmas", "artist": "Wham!" } ]
 }
 ```
 
-- Times are 24-hour, Pacific. Leave them empty to hide them.
+- `schedule`: each block of the night, 24-hour Pacific times. `"music": false` marks a lights-only block. The top of the page shows whether the show is on, lights only, or off, and when the next show starts.
 - `listen.web`: your display's link from the PulseMesh dashboard (plain `https://player.pulsemesh.io` works too).
 - `listen.fm`: an FM frequency such as `"88.3"` if you also broadcast on a radio transmitter.
 
