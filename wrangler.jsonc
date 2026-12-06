@@ -1,15 +1,26 @@
 {
   // sevans.io/xlights/show - the Christmas light show page.
-  // Static assets only. sevans.io's own Worker (sevanstechnology/sevans-io) sends /xlights/show/* here
-  // through a service binding, so this Worker needs no route of its own.
+  // sevans.io's own Worker (sevanstechnology/sevans-io) sends /xlights/show/* here through a service binding,
+  // so this Worker needs no route of its own. src/worker.js answers /xlights/show/api/*; everything else is static.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "xlights-show",
   "compatibility_date": "2026-11-01",
+  "main": "src/worker.js",
   "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/xlights/show/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
+  },
+  // live show info sent by FPP (fpp/sevans-show-sync.sh)
+  "kv_namespaces": [{ "binding": "SHOW_KV", "id": "9db8ee6dea864d73b755e62c3e08ea52" }],
+  "vars": {
+    // SHA-256 of the key FPP sends. The key itself is only on FPP. To change it: make a new key,
+    // put its sha256 here, and paste the key into the script on FPP.
+    "UPDATE_KEY_SHA256": "c5ca6c4bd06f0330c709a3643fbf84cc3872db6d7d0d86f6ca6068f07adfd0dc"
   },
   "observability": { "enabled": true }
 }

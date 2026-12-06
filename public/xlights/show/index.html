@@ -105,6 +105,8 @@
   .playlist b { font-family: var(--head); font-weight: 600; display: block; }
   .playlist small { color: var(--muted); font-size: 14px; }
   .empty { text-align: center; color: var(--muted); }
+  .playlist li.playing { border-color: rgba(60,207,126,.45); background: rgba(60,207,126,.07); }
+  .playlist li em { font-style: normal; font-size: 12px; font-family: var(--head); letter-spacing: .08em; text-transform: uppercase; color: #7ee2a8; border: 1px solid rgba(60,207,126,.4); border-radius: 999px; padding: 2px 8px; margin-left: 10px; vertical-align: 2px; }
 
   .give { text-align: center; }
   .give .sub { margin-left: auto; margin-right: auto; }
@@ -177,7 +179,7 @@
       <p class="sub">Pacific time. The music plays on your phone only during the show.</p>
     </div>
     <div class="sched">
-      <div class="k">Every night</div>
+      <div class="k" data-sched-days>Every night</div>
       <ul data-sched></ul>
       <p class="empty" data-sched-empty>This year&rsquo;s show times are coming soon.</p>
       <p class="season" data-season hidden></p>
@@ -239,59 +241,72 @@
   if (L.fm) { const p = $('[data-fm]'); p.querySelector('b').textContent = L.fm; p.hidden = false; }
   if (cfg.donate) $('[data-donate]').href = cfg.donate;
 
-  // schedule and the "on now" card, all in Pacific time
-  const s = cfg.season || {};
-  const sched = (Array.isArray(cfg.schedule) ? cfg.schedule : []).filter((x) => x.start && x.end);
+  // Schedule, playlist and the "on now" card, all in Pacific time.
+  // The settings above are the fallback; when FPP is sending live info (/xlights/show/api/show) that wins.
+  const S = cfg.season || {};
   const fmt = (hm, ampm = true) => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (ampm ? (h < 12 ? ' AM' : ' PM') : ''); };
   const span = (a, b) => { const pa = +a.slice(0, 2) < 12, pb = +b.slice(0, 2) < 12; return pa === pb ? fmt(a, false) + '–' + fmt(b) : fmt(a) + '–' + fmt(b); };
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-  const P = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
-  const today = `${P.year}-${P.month}-${P.day}`, now = P.hour + ':' + P.minute;
-  const inBlock = (x) => x.start <= x.end ? now >= x.start && now < x.end : now >= x.start || now < x.end;
-  const inSeason = !(s.first && s.last) || (today >= s.first && today <= s.last);
-  const current = inSeason ? sched.find(inBlock) : null;
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  if (S.first && S.last) { const p = $('[data-season]'); p.textContent = 'Running ' + day(S.first) + ' to ' + day(S.last) + '.'; p.hidden = false; }
 
-  if (sched.length) {
-    const ul = $('[data-sched]');
+  let shown = '';
+  function render(feed) {
+    const live = !!(feed && feed.live);
+    const sched = ((feed && feed.schedule && feed.schedule.length) ? feed.schedule : (Array.isArray(cfg.schedule) ? cfg.schedule : [])).filter((x) => x.start && x.end);
+    const songs = (feed && feed.songs && feed.songs.length) ? feed.songs : (Array.isArray(cfg.songs) ? cfg.songs : []);
+    const P = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const today = `${P.year}-${P.month}-${P.day}`, now = P.hour + ':' + P.minute;
+    const inBlock = (x) => x.start <= x.end ? now >= x.start && now < x.end : now >= x.start || now < x.end;
+    const inSeason = !(S.first && S.last) || (today >= S.first && today <= S.last);
+    const current = inSeason ? sched.find(inBlock) : null;
+    const key = JSON.stringify([sched, songs, live && feed.on, live && feed.nowPlaying, current && current.start]);
+    if (key === shown) return; shown = key;
+
+    // schedule
+    const ul = $('[data-sched]'); ul.textContent = '';
     for (const x of sched) {
-      const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('span');
-      b.textContent = x.name || (x.music === false ? 'Lights only' : 'The show');
-      if (x === current) { li.className = 'now'; const e = document.createElement('em'); e.textContent = 'Now'; b.append(e); }
-      t.textContent = span(x.start, x.end); li.append(b, t); ul.append(li);
+      const li = el('li'), b = el('b', x.name || (x.music === false ? 'Lights only' : 'The show'));
+      if (x === current) { li.className = 'now'; b.append(el('em', 'Now')); }
+      li.append(b, el('span', span(x.start, x.end))); ul.append(li);
     }
-    $('[data-sched-empty]').hidden = true;
-  }
-  if (s.first && s.last) { const p = $('[data-season]'); p.textContent = 'Running ' + day(s.first) + ' to ' + day(s.last) + '.'; p.hidden = false; }
+    $('[data-sched-empty]').hidden = sched.length > 0;
+    const days = sched.length && sched.every((x) => x.days && x.days === sched[0].days) ? sched[0].days : 'Every night';
+    $('[data-sched-days]').textContent = days;
 
-  const shows = sched.filter((x) => x.music !== false);
-  if (shows.length) {
-    const st = $('[data-status]'), first = shows[0], last = shows[shows.length - 1];
-    $('[data-hrs]').textContent = 'Every night, ' + fmt(first.start) + ' to ' + fmt(last.end);
-    let msg;
-    if (current && current.music !== false) { msg = 'The show is on now' + (current.name ? ': ' + current.name : ''); st.classList.add('on'); }
-    else if (!inSeason && s.first && today < s.first) msg = 'The show opens ' + day(s.first) + ' at ' + fmt(first.start);
-    else if (!inSeason) msg = 'The show is over for this year. See you next Christmas!';
-    else {
-      const next = shows.find((x) => x.start > now);
-      const lastNight = s.last && today >= s.last;
-      msg = (current ? 'Lights only right now, no music.' : 'The show is off.') + (next ? ' Next show: tonight at ' + fmt(next.start) : lastNight ? '' : ' Next show: tomorrow at ' + fmt(first.start));
-      if (current) st.classList.add('lights');
+    // playlist
+    const ol = $('[data-songs]'); ol.textContent = '';
+    const np = live && feed.on && feed.nowPlaying ? feed.nowPlaying.title : '';
+    for (const x of songs) {
+      const t = typeof x === 'string' ? x : x.title, li = el('li'), d = el('div'), b = el('b', t); d.append(b);
+      if (x.artist) d.append(el('small', x.artist));
+      if (np && t === np) { li.className = 'playing'; b.append(el('em', 'Playing')); }
+      li.append(d); ol.append(li);
     }
+    $('[data-songs-empty]').hidden = songs.length > 0;
+
+    // the card at the top
+    const shows = sched.filter((x) => x.music !== false), st = $('[data-status]');
+    st.classList.remove('on', 'lights');
+    if (!shows.length && !(live && feed.on)) { st.hidden = true; return; }
+    const first = shows[0], last = shows[shows.length - 1];
+    $('[data-hrs]').textContent = first ? days + ', ' + fmt(first.start) + ' to ' + fmt(last.end) : '';
+    const next = () => { const n = shows.find((x) => x.start > now); return n ? ' Next show: tonight at ' + fmt(n.start) : (S.last && today >= S.last) || !first ? '' : ' Next show: tomorrow at ' + fmt(first.start); };
+    let msg;
+    if (live && feed.on) { msg = 'The show is on now' + (feed.nowPlaying ? ' · Now playing: ' + feed.nowPlaying.title + (feed.nowPlaying.artist ? ' (' + feed.nowPlaying.artist + ')' : '') : ''); st.classList.add('on'); }
+    else if (!live && current && current.music !== false) { msg = 'The show is on now' + (current.name ? ': ' + current.name : ''); st.classList.add('on'); }
+    else if (!inSeason && S.first && today < S.first) msg = 'The show opens ' + day(S.first) + (first ? ' at ' + fmt(first.start) : '');
+    else if (!inSeason) msg = 'The show is over for this year. See you next Christmas!';
+    else if (current && current.music === false) { msg = 'Lights only right now, no music.' + next(); st.classList.add('lights'); }
+    else if (live && current) msg = "The show isn't playing right now." + next();
+    else msg = 'The show is off.' + next();
     $('[data-now]').textContent = msg; st.hidden = false;
   }
 
-  // playlist
-  const songs = Array.isArray(cfg.songs) ? cfg.songs : [];
-  if (songs.length) {
-    const ol = $('[data-songs]');
-    for (const x of songs) {
-      const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b');
-      b.textContent = typeof x === 'string' ? x : x.title; d.append(b);
-      if (x.artist) { const sm = document.createElement('small'); sm.textContent = x.artist; d.append(sm); }
-      li.append(d); ol.append(li);
-    }
-    $('[data-songs-empty]').hidden = true;
-  }
+  let feed = null;
+  render(null);
+  const refresh = () => fetch('/xlights/show/api/show', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && (j.live || (j.songs && j.songs.length))) feed = j; render(feed); }).catch(() => render(feed));
+  refresh(); setInterval(refresh, 60000);
 })();
 </script>
 <script src="https://sevans.io/assets/site.js" defer></script>

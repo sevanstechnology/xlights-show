@@ -38,6 +38,29 @@ to the `sevans-io` Worker, so that Worker forwards `/xlights/show/*` here throug
 
 Local preview: `npm install && npm run dev`, then open http://localhost:8787/xlights/show/.
 
+## Live show info from FPP
+
+FPP sends the page its schedule, the songs in the scheduled playlists, and what is playing now, every minute.
+FPP only calls **out** to `https://sevans.io/xlights/show/api/update`; nothing on the internet can reach FPP.
+The page reads it from `/xlights/show/api/show` and falls back to the settings block when FPP has been quiet
+for 6 minutes (the playlist and schedule stay; "on now" goes back to the times).
+
+- Script: `fpp/sevans-show-sync.sh` (reads FPP's local API only; PHP, which FPP already has).
+- The key: FPP sends `Authorization: Bearer <key>`; the Worker keeps only its SHA-256 (`UPDATE_KEY_SHA256`
+  in `wrangler.jsonc`). The key itself is never in this repo.
+- Storage: KV namespace `xlights-show` (binding `SHOW_KV`), one key `state`. Unchanged info is re-saved at
+  most every 3 minutes.
+
+Install on FPP:
+1. Content Setup → File Manager → **Scripts** tab → upload `sevans-show-sync.sh` (the copy with your key in it).
+2. Content Setup → **Scripts** → pick it → **Run**. It should print `200 OK` and how many songs and schedule
+   blocks it sent.
+3. Run it every minute: `ssh fpp@<FPP address>` (password `falcon` unless you changed it), `crontab -e`, add
+   `* * * * * /home/fpp/media/scripts/sevans-show-sync.sh >/dev/null 2>&1`
+
+Schedule names come from your FPP playlist names, and a playlist with no audio shows as "lights only".
+Song titles and artists come from the MP3 tags (else the file name).
+
 ## PulseMesh setup (on the show player)
 
 1. FPP 7+: Status/Control → MultiSync → tick **Send MultiSync Packets**; Content Setup → Plugin Manager →
