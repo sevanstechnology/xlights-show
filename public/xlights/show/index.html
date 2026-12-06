@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Light Show · Listen to the Lights</title>
+<meta name="description" content="A Christmas light show set to music. Tune in on your phone and listen to the lights in sync.">
+<meta property="og:title" content="Christmas Light Show · Listen to the Lights">
+<meta property="og:description" content="Every light is programmed to the music. Open this page at the show and press play to hear it on your phone.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sevans.io/xlights/show/">
+<meta property="og:image" content="https://sevans.io/assets/brand/og-image-1200x630.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D17">
+<link rel="canonical" href="https://sevans.io/xlights/show/">
+<link rel="icon" href="https://sevans.io/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="https://sevans.io/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="https://sevans.io/assets/apple-touch-icon-180.png">
+<link rel="preload" href="https://sevans.io/assets/fonts/space-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://sevans.io/assets/site.css">
+
+<!--
+  SHOW SETTINGS - edit this block to update the page. Everything below reads from it.
+  - nights: when the show runs, 24-hour "HH:MM" in Pacific time. Leave start/end empty ("") to hide the times.
+  - season: first and last night, "YYYY-MM-DD". Leave empty to skip.
+  - songs: in show order. Leave the list empty and the playlist says "coming soon".
+  - listen: the PulseMesh link for your display (from the PulseMesh dashboard), and an FM frequency if you also broadcast one.
+-->
+<script type="application/json" id="show-config">
+{
+  "name": "Christmas Light Show",
+  "tagline": "Every light is programmed to the music. Pull up, tune in, and watch the house sing.",
+  "nights": { "start": "", "end": "" },
+  "season": { "first": "", "last": "" },
+  "listen": {
+    "web": "https://player.pulsemesh.io",
+    "ios": "https://apps.apple.com/us/app/pulsemesh/id6695758719",
+    "android": "https://play.google.com/store/apps/details?id=io.pulsemesh.app",
+    "fm": ""
+  },
+  "donate": "https://buymeacoffee.com/sevanstechnology",
+  "songs": []
+}
+</script>
+
+<style>
+  .xs-hero { position: relative; overflow: hidden; padding: 88px 0 80px; text-align: center; }
+  .xs-hero::before { content: ''; position: absolute; inset: -30% -20% auto; height: 760px; background: radial-gradient(closest-side, rgba(124,92,255,.30), transparent 70%); pointer-events: none; }
+  .xs-hero::after { content: ''; position: absolute; left: 50%; bottom: -320px; translate: -50% 0; width: 1000px; height: 600px; background: radial-gradient(closest-side, rgba(233,185,73,.13), transparent 70%); pointer-events: none; }
+  .xs-hero .wrap { position: relative; z-index: 1; }
+  .xs-hero h1 { font-size: clamp(40px, 7vw, 76px); margin-bottom: 20px; }
+  .xs-hero h1 em { font-style: normal; background: linear-gradient(90deg, #ffe08a, var(--gold) 40%, #b9a8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .xs-hero .lead { font-size: 20px; color: #c9cfdc; max-width: 620px; margin: 0 auto 30px; }
+  .xs-hero .eyebrow { justify-content: center; }
+
+  /* the strand of bulbs across the top */
+  .strand { display: flex; justify-content: center; gap: clamp(14px, 3.2vw, 34px); margin: 0 auto 38px; padding-top: 8px; position: relative; max-width: 760px; }
+  .strand::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 14px; border-top: 2px solid #2b3150; border-radius: 50%; }
+  .strand i { width: 14px; height: 20px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--c); box-shadow: 0 0 16px 3px var(--c); position: relative; top: 10px; animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
+  .strand i::before { content: ''; position: absolute; top: -6px; left: 3px; width: 8px; height: 6px; background: #3a4160; border-radius: 2px; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; box-shadow: 0 0 4px 0 var(--c); } }
+
+  .status { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); border-radius: 999px; padding: 8px 18px; font-family: var(--head); font-size: 15px; margin-bottom: 28px; }
+  .status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .status.on { color: #7ee2a8; border-color: rgba(60,207,126,.35); }
+  .status.on::before { background: #3ccf7e; box-shadow: 0 0 0 4px rgba(60,207,126,.18); animation: twinkle 1.6s infinite; }
+  .status[hidden] { display: none; }
+
+  .listen-btn { min-height: 64px; padding: 0 34px; font-size: 19px; border-radius: 14px; }
+  .listen-btn svg { width: 24px; height: 24px; }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .fm { margin-top: 18px; color: var(--muted); font-size: 15.5px; }
+  .fm b { color: var(--text); font-family: var(--head); }
+
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .how li { list-style: none; background: #fff; border: 1px solid var(--paper-line); border-radius: 16px; padding: 26px 24px; counter-increment: s; }
+  .how li::before { content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--head); font-weight: 600; margin-bottom: 14px; }
+  .how h3 { font-size: 20px; margin-bottom: 6px; }
+  .how p { margin: 0; color: var(--paper-muted); font-size: 16px; }
+  .apps { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
+  .apps .btn.ghost { border-color: var(--paper-line); color: var(--paper-ink); background: #fff; }
+  .apps .btn.ghost:hover { border-color: var(--paper-ink); }
+  .tips { margin: 28px auto 0; max-width: 640px; color: var(--paper-muted); font-size: 15.5px; text-align: center; }
+
+  .when { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 760px; margin: 0 auto; }
+  .when .tile { border: 1px solid var(--line); border-radius: 16px; padding: 26px; background: linear-gradient(180deg, #161b31, #0d1020); }
+  .when .k { font-family: var(--head); font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .when .v { font-family: var(--head); font-size: 28px; margin-top: 6px; }
+  .when .n { color: var(--muted); font-size: 15px; margin-top: 4px; }
+
+  .playlist { list-style: none; margin: 0 auto; padding: 0; max-width: 680px; counter-reset: t; display: grid; gap: 10px; }
+  .playlist li { counter-increment: t; display: flex; align-items: center; gap: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 12px; padding: 14px 18px; }
+  .playlist li::before { content: counter(t, decimal-leading-zero); font-family: var(--head); color: var(--gold); font-size: 15px; width: 26px; flex: none; }
+  .playlist b { font-family: var(--head); font-weight: 600; display: block; }
+  .playlist small { color: var(--muted); font-size: 14px; }
+  .empty { text-align: center; color: var(--muted); }
+
+  .give { text-align: center; }
+  .give .sub { margin-left: auto; margin-right: auto; }
+  .kind { max-width: 680px; margin: 0 auto; display: grid; gap: 10px; color: var(--paper-muted); font-size: 16px; padding: 0; list-style: none; }
+  .kind li::before { content: '✓'; color: var(--gold); font-weight: 700; margin-right: 10px; }
+
+  @media (max-width: 820px) { .how { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .when { grid-template-columns: 1fr; } .listen-btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .strand i, .status.on::before { animation: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap row">
+    <a class="brand" href="https://sevans.io/" aria-label="Sevans Technology home"><img src="https://sevans.io/assets/sevans-logo-dark.svg" alt="Sevans Technology" width="382" height="120"></a>
+    <nav id="nav" aria-label="Show">
+      <a href="#listen">How to listen</a><a href="#when">Show times</a><a href="#playlist">Playlist</a><a href="#give">Say thanks</a>
+    </nav>
+    <a class="btn primary sm" data-listen href="https://player.pulsemesh.io" rel="noopener">Listen</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="xs-hero">
+  <div class="wrap">
+    <div class="strand" aria-hidden="true">
+      <i style="--c:#ff4d5e;--d:0s"></i><i style="--c:#3ccf7e;--d:.3s"></i><i style="--c:#E9B949;--d:.6s"></i><i style="--c:#5ab0ff;--d:.9s"></i><i style="--c:#b9a8ff;--d:1.2s"></i><i style="--c:#ff4d5e;--d:1.5s"></i><i style="--c:#3ccf7e;--d:1.8s"></i><i style="--c:#E9B949;--d:2.1s"></i><i style="--c:#5ab0ff;--d:.45s"></i><i style="--c:#b9a8ff;--d:.75s"></i>
+    </div>
+    <div class="eyebrow">Listen to the lights</div>
+    <h1 data-name>Christmas <em>Light Show</em></h1>
+    <p class="lead" data-tagline>Every light is programmed to the music. Pull up, tune in, and watch the house sing.</p>
+    <div class="status" data-status hidden></div>
+    <div class="hero-cta">
+      <a class="btn primary listen-btn" data-listen href="https://player.pulsemesh.io" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>
+        Listen on your phone
+      </a>
+    </div>
+    <p class="fm" data-fm hidden>In the car? Tune your radio to <b></b> FM.</p>
+  </div>
+</section>
+
+<section class="paper" id="listen">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">How to listen</div>
+      <h2>Hear the music right from your phone.</h2>
+      <p class="sub">The music plays on your phone, timed to the lights. It works while the show is running.</p>
+    </div>
+    <ol class="how">
+      <li><h3>Come by the house</h3><p>Park somewhere safe, or stand on the sidewalk, where you can see the lights.</p></li>
+      <li><h3>Tap &ldquo;Listen&rdquo;</h3><p>It opens the PulseMesh player. Pick this show from the list, or let it find the show near you.</p></li>
+      <li><h3>Press play</h3><p>Turn it up, or connect to your car speakers, and watch the lights dance with the music.</p></li>
+    </ol>
+    <div class="apps">
+      <a class="btn ghost sm" data-ios href="https://apps.apple.com/us/app/pulsemesh/id6695758719" rel="noopener">PulseMesh for iPhone</a>
+      <a class="btn ghost sm" data-android href="https://play.google.com/store/apps/details?id=io.pulsemesh.app" rel="noopener">PulseMesh for Android</a>
+    </div>
+    <p class="tips">The free PulseMesh app keeps the music most tightly in time. The web player works too, with nothing to install. Please keep headlights low and leave driveways clear for the neighbors.</p>
+  </div>
+</section>
+
+<section class="dark" id="when">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">Show times</div>
+      <h2>When to come by</h2>
+      <p class="sub" data-when-sub>The show runs every night during the Christmas season.</p>
+    </div>
+    <div class="when">
+      <div class="tile"><div class="k">Every night</div><div class="v" data-hours>Times coming soon</div><div class="n">Pacific time</div></div>
+      <div class="tile"><div class="k">Season</div><div class="v" data-season>All of December</div><div class="n" data-season-n>Through Christmas</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="playlist">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">Playlist</div>
+      <h2>This year&rsquo;s songs</h2>
+      <p class="sub">The show plays through these in order, then starts again.</p>
+    </div>
+    <ol class="playlist" data-songs></ol>
+    <p class="empty" data-songs-empty>This year&rsquo;s playlist is coming soon.</p>
+  </div>
+</section>
+
+<section class="paper give" id="give">
+  <div class="wrap">
+    <div class="eyebrow">Say thanks</div>
+    <h2>Enjoying the show?</h2>
+    <p class="sub">The show is free. If it made your night, a coffee helps with the power bill and next year&rsquo;s new props.</p>
+    <div class="cta" style="justify-content:center"><a class="btn primary" data-donate href="https://buymeacoffee.com/sevanstechnology" rel="noopener">Buy us a coffee ☕</a></div>
+    <ul class="kind" style="margin-top:40px">
+      <li>Please stay on the sidewalk and off the lawn &mdash; there are cables everywhere.</li>
+      <li>Turn your headlights to parking lights while you watch.</li>
+      <li>Keep driveways and the street clear for neighbors.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="legal" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span id="yr">2026</span> Sevans Technology. Sequenced in <a href="https://xlights.org" rel="noopener">xLights</a>. Songs belong to their artists and labels.</span>
+      <span><a href="https://sevans.io/">sevans.io</a> · <a href="/xlights/show/sign.html">Print a yard sign</a> · <a href="https://sevans.io/privacy">Privacy</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  let cfg = {};
+  try { cfg = JSON.parse(document.getElementById('show-config').textContent); } catch (e) { return; }
+  const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+  const L = cfg.listen || {};
+  if (cfg.name) {
+    const words = cfg.name.trim().split(/\s+/), last = words.length > 1 ? words.splice(-2).join(' ') : words.pop();
+    const h = $('[data-name]'); h.textContent = words.length ? words.join(' ') + ' ' : ''; const em = document.createElement('em'); em.textContent = last; h.append(em);
+    document.title = cfg.name + ' · Listen to the Lights';
+  }
+  if (cfg.tagline) $('[data-tagline]').textContent = cfg.tagline;
+  if (L.web) $$('[data-listen]').forEach((a) => a.href = L.web);
+  if (L.ios) $('[data-ios]').href = L.ios;
+  if (L.android) $('[data-android]').href = L.android;
+  if (L.fm) { const p = $('[data-fm]'); p.querySelector('b').textContent = L.fm; p.hidden = false; }
+  if (cfg.donate) $('[data-donate]').href = cfg.donate;
+
+  // show times, in Pacific time
+  const n = cfg.nights || {}, s = cfg.season || {};
+  const fmt = (hm) => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
+  const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  if (n.start && n.end) $('[data-hours]').textContent = fmt(n.start) + ' – ' + fmt(n.end);
+  if (s.first && s.last) { $('[data-season]').textContent = day(s.first) + ' – ' + day(s.last); $('[data-season-n]').textContent = 'Every night, rain or shine'; }
+
+  // "on now" badge
+  const st = $('[data-status]');
+  if (n.start && n.end) {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const today = `${parts.year}-${parts.month}-${parts.day}`, now = parts.hour + ':' + parts.minute;
+    const inSeason = !(s.first && s.last) || (today >= s.first && today <= s.last);
+    const live = inSeason && (n.start <= n.end ? now >= n.start && now < n.end : now >= n.start || now < n.end);
+    if (live) { st.textContent = 'The show is on now'; st.classList.add('on'); }
+    else if (inSeason) st.textContent = 'Tonight from ' + fmt(n.start);
+    else if (s.first && today < s.first) st.textContent = 'Opens ' + day(s.first);
+    else st.textContent = 'See you next Christmas';
+    st.hidden = false;
+  }
+
+  // playlist
+  const songs = Array.isArray(cfg.songs) ? cfg.songs : [];
+  if (songs.length) {
+    const ol = $('[data-songs]');
+    for (const x of songs) {
+      const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b');
+      b.textContent = typeof x === 'string' ? x : x.title; d.append(b);
+      if (x.artist) { const sm = document.createElement('small'); sm.textContent = x.artist; d.append(sm); }
+      li.append(d); ol.append(li);
+    }
+    $('[data-songs-empty]').hidden = true;
+  }
+})();
+</script>
+<script src="https://sevans.io/assets/site.js" defer></script>
+</body>
+</html>

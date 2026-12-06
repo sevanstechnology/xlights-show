@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yard sign · Listen to the Lights</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://sevans.io/assets/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: 'Space Grotesk'; src: url('https://sevans.io/assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+  @page { size: letter landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e8e3; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; color: #0B0D17; }
+  .bar { max-width: 11in; margin: 18px auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 16px; font-size: 15px; }
+  .bar button { font: 600 15px 'Space Grotesk', sans-serif; background: #7C5CFF; color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .sheet { width: 11in; height: 8.5in; margin: 0 auto 40px; background: #0B0D17; color: #F5F7FA; display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: .5in; padding: .6in .7in; position: relative; overflow: hidden; }
+  .sheet::before { content: ''; position: absolute; inset: -30% auto auto -10%; width: 8in; height: 6in; background: radial-gradient(closest-side, rgba(124,92,255,.35), transparent 70%); }
+  .sheet > * { position: relative; }
+  .eyebrow { font: 600 16pt 'Space Grotesk', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #E9B949; }
+  h1 { font: 600 62pt/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; margin: .15in 0 .25in; }
+  p { font-size: 20pt; line-height: 1.35; color: #c9cfdc; margin: 0 0 .2in; }
+  ol { font-size: 18pt; line-height: 1.5; color: #F5F7FA; padding-left: .35in; margin: .1in 0 0; }
+  .qr { background: #fff; border-radius: .25in; padding: .3in; text-align: center; color: #0B0D17; }
+  .qr img { width: 100%; display: block; }
+  .qr b { display: block; font: 600 20pt 'Space Grotesk', sans-serif; margin-top: .12in; }
+  .qr small { font-size: 13pt; color: #5b6275; }
+  @media print { body { background: #0B0D17; } .bar { display: none; } .sheet { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @media (max-width: 11in) { .sheet { zoom: .5; } }
+</style>
+</head>
+<body>
+<div class="bar"><a href="./">← Back to the show page</a><button type="button" onclick="print()">Print the sign</button></div>
+<div class="sheet">
+  <div>
+    <div class="eyebrow">Listen to the lights</div>
+    <h1>Hear the music on your phone</h1>
+    <p>Every light in this show is programmed to the music.</p>
+    <ol>
+      <li>Scan the code</li>
+      <li>Tap <b>Listen on your phone</b></li>
+      <li>Press play and enjoy the show</li>
+    </ol>
+  </div>
+  <div class="qr">
+    <img src="qr.svg" alt="QR code for sevans.io/xlights/show">
+    <b>sevans.io/xlights/show</b>
+    <small>Please stay on the sidewalk · Parking lights only</small>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  // sevans.io/xlights/show - the Christmas light show page.
+  // Static assets only. sevans.io's own Worker (sevanstechnology/sevans-io) sends /xlights/show/* here
+  // through a service binding, so this Worker needs no route of its own.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xlights-show",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "xlights-show",
+  "version": "1.0.0",
+  "private": true,
+  "description": "sevans.io/xlights/show - Christmas light show page (Listen to the Lights, show times, playlist)",
+  "author": "Sevans Technology",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}
