@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0D17">
-<title>Dashboard · Hepta Sync</title>
+<title>Dashboard · Hepta Show Sync</title>
 <link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("hs-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="/xlights/dashboard/dashboard.css">
@@ -13,9 +13,10 @@
 <body>
 
 <form class="card login" id="login" hidden>
-  <a class="logo" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt=""><span>Hepta Sync</span></a>
+  <a class="logo" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt=""><span>Hepta Show Sync</span></a>
   <h1 style="font-size:1.5rem">Sign in to your show</h1>
-  <p class="muted" style="margin:0">Use your show key: the same key that's in the Hepta Sync plugin on FPP.</p>
+  <p class="muted" style="margin:0">Open the dashboard from your <a href="https://my.sevans.io/#/showsync">Sevans Account</a>, or sign in with your show ID and the show key that's in the plugin on FPP.</p>
+  <input type="text" id="showId" placeholder="Show ID" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Show ID">
   <input type="password" id="key" placeholder="Show key" autocomplete="current-password" aria-label="Show key">
   <label class="row muted" style="font-size:.9rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
   <button class="btn p" type="submit">Open dashboard</button>
@@ -25,7 +26,7 @@
 <div class="app" id="app" hidden>
   <aside aria-label="Dashboard">
     <div class="sb-top">
-      <a class="logo" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt=""><span>Hepta Sync</span></a>
+      <a class="logo" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt=""><span>Hepta Show Sync</span></a>
       <button class="iconbtn" id="collapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"></button>
     </div>
     <div class="showsel"><i id="sideDot"></i><span id="sideName">Light show</span></div>
@@ -41,13 +42,13 @@
       <a href="#signs" data-nav="signs"><svg data-i="box"></svg><span>Yard signs</span></a>
       <a href="#settings" data-nav="settings"><svg data-i="gear"></svg><span>Settings</span></a>
       <h4>Resources</h4>
-      <a href="/xlights/" target="_blank"><svg data-i="home"></svg><span>Show page</span></a>
+      <a href="/xlights/" target="_blank" id="showPageLink"><svg data-i="home"></svg><span>Show page</span></a>
       <a href="/xlights/sync/docs/" target="_blank"><svg data-i="book"></svg><span>Documentation</span></a>
       <a href="mailto:hello@sevans.io?subject=Hepta%20Sync%20help"><svg data-i="help"></svg><span>Support</span></a>
     </nav>
     <div class="plan">
-      <b>Sevans show plan</b>
-      <p>Every feature on, up to <span id="planMax">2,000</span> phones at once.</p>
+      <b id="planName">Hepta Show Sync</b>
+      <p>Up to <span id="planMax">2,000</span> phones at once.</p>
       <a class="btn sm" href="/xlights/sync/pricing/" target="_blank">See plans</a>
     </div>
   </aside>

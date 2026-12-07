@@ -1,8 +1,16 @@
-/* Hepta Sync show dashboard - (c) Sevans Technology */
+/* Hepta Show Sync show dashboard - (c) Sevans Technology */
 (() => {
   "use strict";
-  const SHOW = "blossom-time";
+  // which show: a sign-in link from my.sevans.io or sevans.io/admin (#t=<token>&show=<id>), ?show=<id>, the last show
+  // signed in on this device, or the original show
+  const ORIGINAL = "blossom-time";
+  const cleanId = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60);
+  const linkIn = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const linkToken = /^hst_[a-z0-9]{20,}$/.test(linkIn.get("t") || "") ? linkIn.get("t") : "";
+  let lastShow = ""; try { lastShow = localStorage.getItem("hepta-sync-show") || sessionStorage.getItem("hepta-sync-show") || ""; } catch (e) {}
+  const SHOW = cleanId(linkIn.get("show")) || cleanId(new URLSearchParams(location.search).get("show")) || cleanId(lastShow) || ORIGINAL;
   const API = `/xlights/api/show/${SHOW}`;
+  const KEY_NAME = SHOW === ORIGINAL ? "hepta-sync-owner-key" : "hepta-sync-owner-key:" + SHOW;
   const PLUGIN_URL = "https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -64,7 +72,11 @@
   const paintIcons = (root = document) => root.querySelectorAll("svg[data-i]").forEach((s) => { s.outerHTML = I(s.dataset.i); });
 
   // ---------------------------------------------------------------- state
-  let key = store.get("hepta-sync-owner-key");
+  let key = linkToken || store.get(KEY_NAME);
+  if (linkToken) { store.set(KEY_NAME, linkToken, false); store.set("hepta-sync-show", SHOW, false); history.replaceState(null, "", location.pathname + location.search); }
+  const isOriginal = () => SHOW === ORIGINAL;
+  const showPage = () => (S.display && S.display.page) || (isOriginal() ? "/xlights/" : `/xlights/sync/play/?show=${SHOW}`);
+  const planName = () => { const p = (S.stats && S.stats.plan) || {}; return p.name || (p.code === "original" || isOriginal() ? "Sevans show plan" : "Hepta Show Sync"); };
   const S = { show: null, stats: null, display: null, tracks: null, files: null, offset: 0 };
   const authed = (path, opt = {}) => fetch(API + path, { cache: "no-store", ...opt, headers: { Authorization: "Bearer " + key, ...(opt.json ? { "Content-Type": "application/json" } : {}), ...(opt.headers || {}) }, body: opt.json ? JSON.stringify(opt.json) : opt.body });
   const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); };
@@ -100,7 +112,8 @@
     const sideOn = S.show.sourceOnline;
     $("sideDot").className = sideOn ? "on" : "";
     $("sideName").textContent = S.show.name;
-    if (S.stats) $("planMax").textContent = n(S.stats.maxListeners);
+    if (S.stats) { $("planMax").textContent = n(S.stats.maxListeners); $("planName").textContent = planName(); }
+    $("showPageLink").href = showPage();
     // don't redraw a page while someone is typing in it
     if (!fresh && document.activeElement && $("main").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     const y = window.scrollY;
@@ -182,7 +195,7 @@
       </div>
       <div class="stack">
         <div class="card signcard">
-          <img src="/xlights/qr.svg" alt="QR code for sevans.io/lights">
+          ${isOriginal() ? '<img src="/xlights/qr.svg" alt="QR code for sevans.io/lights">' : ""}
           <div><b>Yard signs</b><p>Your QR code and short link, ready to print. Weatherproof printed signs from Sevans Technology on request.</p></div>
           <a class="btn light" href="#signs">Signs ${I("arrow")}</a>
         </div>
@@ -196,7 +209,7 @@
         <div class="card">
           <h2 style="margin-bottom:14px">Display settings</h2>
           <div class="setting"><span class="ic">${I("globe")}</span><div class="grow"><b>Public display</b><small>Let nearby visitors find and connect to your show</small></div>${sw("public", pub, "Public display")}</div>
-          <div class="setting"><span class="ic">${I("layout")}</span><div class="grow"><b>Landing page</b><small>${esc(d.page || "/xlights/")}: where visitors land from your QR code and display code</small></div><a class="btn sm" href="/xlights/" target="_blank">Open</a></div>
+          <div class="setting"><span class="ic">${I("layout")}</span><div class="grow"><b>Landing page</b><small>${esc(showPage())}: where visitors land from your QR code and display code</small></div><a class="btn sm" href="${esc(showPage())}" target="_blank">Open</a></div>
         </div>
         <div class="card">
           <h2>Display code</h2><p class="muted" style="margin:3px 0 14px;font-size:.88rem">A 4-character code visitors can type at <b>sevans.io/xlights/listen</b> instead of scanning or searching</p>
@@ -247,7 +260,7 @@
         </div>
         <div class="d-sec"><h3>${I("gear")} Display settings</h3>
           <div class="setting"><div class="grow"><b>Public display</b><small>When on, nearby visitors can discover and connect to your display</small></div>${sw("fPub", d.public !== false, "Public display")}</div>
-          <div class="field" style="margin-top:12px"><label class="lbl" for="fPage">Landing page</label><input type="text" id="fPage" value="${esc(d.page || "/xlights/")}"><div class="hint">Where the display code and "Shows near me" send visitors.</div></div>
+          <div class="field" style="margin-top:12px"><label class="lbl" for="fPage">Landing page</label><input type="text" id="fPage" value="${esc(showPage())}"><div class="hint">Where the display code and "Shows near me" send visitors.</div></div>
         </div>
       </div>
       <div class="d-foot"><button class="btn" data-close>Cancel</button><button class="btn light" id="fSave">Save changes</button></div>`, true);
@@ -271,7 +284,7 @@
       const ok = await saveDisplay({
         name: $("fName").value, description: $("fDesc").value, hours: $("fHours").value, address: $("fAddr").value,
         lat: $("fLat").value === "" ? null : +$("fLat").value, lng: $("fLng").value === "" ? null : +$("fLng").value,
-        radiusM: +$("fRad").value, public: $("fPub").checked, page: $("fPage").value.trim() || "/xlights/",
+        radiusM: +$("fRad").value, public: $("fPub").checked, page: $("fPage").value.trim() || showPage(),
       }, "Display saved");
       if (ok) closeModal(); else $("fSave").disabled = false;
     };
@@ -421,7 +434,7 @@
       <div><div class="k">Active source</div><b>${esc(src.host || "FPP")}</b><small>local player · ${on ? "connected" : "offline"}</small></div>
       <div><div class="k">Sources</div><b>1 <small>of 1</small></b><small>1 local player</small></div>
       <div><div class="k">Audience</div><b>${n(s.listeners)} <small>phones</small></b><small>connected to the active source now</small></div>
-      <div class="ready ${ready ? "" : "no"}"><div><b>● ${ready ? "READY" : on ? "SONG NOT UPLOADED" : "NOT CONNECTED"}</b><br><small>${ready ? "audience hears " + esc(src.host || "FPP") : on ? "upload this song in the plugin" : "start Hepta Sync on FPP"}</small></div></div>
+      <div class="ready ${ready ? "" : "no"}"><div><b>● ${ready ? "READY" : on ? "SONG NOT UPLOADED" : "NOT CONNECTED"}</b><br><small>${ready ? "audience hears " + esc(src.host || "FPP") : on ? "upload this song in the plugin" : "start Hepta Show Sync on FPP"}</small></div></div>
     </div>
     <div class="dev-cols">
       <div class="card"><div class="label-mono">Show source</div>
@@ -444,8 +457,8 @@
           <div class="mono" style="color:var(--gold);font-size:.76rem;margin-top:12px">// 1 of 1 source slots used</div>
         </div>
         <div class="card"><div class="label-mono">Types</div>
-          <div class="kv">${I("signal")}<div><b>Local player</b><span style="font-size:.85rem">Your own FPP keeps running the show. A small plugin tells Hepta Sync what's playing, and phones sync to it.</span></div></div>
-          <div class="kv">${I("globe")}<div><b>Cloud player</b><span style="font-size:.85rem">Hepta Sync plays the soundtrack itself: no box needed. For drones and fireworks.</span></div></div>
+          <div class="kv">${I("signal")}<div><b>Local player</b><span style="font-size:.85rem">Your own FPP keeps running the show. A small plugin tells Hepta Show Sync what's playing, and phones sync to it.</span></div></div>
+          <div class="kv">${I("globe")}<div><b>Cloud player</b><span style="font-size:.85rem">Hepta Show Sync plays the soundtrack itself: no box needed. For drones and fireworks.</span></div></div>
         </div>
       </div>
     </div></div>`;
@@ -457,17 +470,17 @@
     $("configDev").onclick = () => openModal(`
       <div class="d-head"><div><h2>Configure ${esc((S.stats.source || {}).host || "FPP")}</h2><p>These settings live on the show player itself.</p></div><button class="iconbtn" data-close aria-label="Close">${I("x")}</button></div>
       <div class="d-body"><ol style="padding-left:18px;color:var(--muted);display:grid;gap:8px;margin:4px 0 12px">
-        <li>On FPP, open <b style="color:var(--text)">Content Setup › Hepta Sync</b>.</li>
+        <li>On FPP, open <b style="color:var(--text)">Content Setup › Hepta Show Sync</b>.</li>
         <li><b style="color:var(--text)">Connection</b> tab: timing nudge, MultiSync, song uploads.</li>
         <li><b style="color:var(--text)">Songs</b> tab: upload every song in the music folder.</li></ol>
-        <div class="note">${I("info")}<span>FPP only connects out to Hepta Sync, so it can't be changed from here. That keeps your show player off the internet.</span></div></div>
+        <div class="note">${I("info")}<span>FPP only connects out to Hepta Show Sync, so it can't be changed from here. That keeps your show player off the internet.</span></div></div>
       <div class="d-foot"><button class="btn light" data-close>Done</button></div>`);
     $("keyDev").onclick = () => openModal(`
       <div class="d-head"><div><h2>Change the show key</h2><p>For when a key may have leaked, or a helper no longer needs access.</p></div><button class="iconbtn" data-close aria-label="Close">${I("x")}</button></div>
       <div class="d-body"><ol style="padding-left:18px;color:var(--muted);display:grid;gap:8px;margin:4px 0">
         <li>Make a new random key (a password manager is fine).</li>
         <li>Put its SHA-256 in <span class="mono">UPDATE_KEY_SHA256</span> in the xlights-show repo's <span class="mono">wrangler.jsonc</span> and deploy.</li>
-        <li>Paste the new key into the Hepta Sync plugin and <span class="mono">sevans-show-sync.sh</span> on FPP, then sign in here again.</li></ol></div>
+        <li>Paste the new key into the Hepta Show Sync plugin and <span class="mono">sevans-show-sync.sh</span> on FPP, then sign in here again.</li></ol></div>
       <div class="d-foot"><button class="btn light" data-close>Done</button></div>`);
   };
 
@@ -546,14 +559,14 @@
     const st = S.stats || {}, s = S.show, N = st.nights || {};
     const tn = N[st.tonight] || {}, yd = N[new Date(new Date(st.tonight + "T12:00:00").getTime() - 86400e3).toISOString().slice(0, 10)] || {};
     const days = Math.max(1, Object.keys(N).length);
-    const max = st.maxListeners || 2000;
+    const max = st.maxListeners || 2000, listenCap = (st.plan && st.plan.listens) || 0, yearListens = st.listensThisYear || 0;
     const evIcon = { session: "check", online: "signal", offline: "x", upload: "upload", display: "edit", limit: "info", reset: "refresh" };
     return `
     <div class="page-head"><div><h1>Usage &amp; limits</h1><div class="sub">Your season's listens and phones-at-once limit</div></div><button class="btn sm" id="refresh">${I("refresh")} Refresh</button></div>
-    <div class="card planbar"><span class="ic">${I("trend")}</span><div class="grow"><b>Sevans show plan</b> <span class="badge">YOUR OWN SHOW</span><div class="muted" style="font-size:.85rem">Every feature on · no yearly listen limit · ${n(max)} phones at once</div></div><a class="btn sm" href="/xlights/sync/pricing/" target="_blank">${I("trend")} Compare plans</a></div>
+    <div class="card planbar"><span class="ic">${I("trend")}</span><div class="grow"><b>${esc(planName())}</b> ${isOriginal() ? '<span class="badge">YOUR OWN SHOW</span>' : ""}<div class="muted" style="font-size:.85rem">${listenCap ? n(listenCap) + " listens a year" : "No yearly listen limit"} · ${n(max)} phones at once</div></div><a class="btn sm" href="/xlights/sync/pricing/" target="_blank">${I("trend")} Compare plans</a></div>
     <div class="usage2">
-      <div class="card"><div class="u-head"><h3>${I("pulse", 'width="16" height="16" style="vertical-align:-3px"')} Season listens</h3><span class="badge good">No limit</span></div>
-        <div class="u-num"><b>${n(st.heard)}</b><span>listens this season</span></div><div class="meter"><i style="width:${st.heard ? 100 : 0}%"></i></div>
+      <div class="card"><div class="u-head"><h3>${I("pulse", 'width="16" height="16" style="vertical-align:-3px"')} Season listens</h3><span class="badge ${listenCap && yearListens >= listenCap ? "" : "good"}">${listenCap ? Math.round(yearListens / listenCap * 100) + "% used" : "No limit"}</span></div>
+        <div class="u-num"><b>${n(yearListens)}</b><span>listens this year${listenCap ? " / " + n(listenCap) : ""}</span></div><div class="meter"><i style="width:${listenCap ? Math.min(100, yearListens / listenCap * 100) : yearListens ? 100 : 0}%"></i></div>
         <div class="u-sub"><div><small>Daily average</small><b>${(st.heard / days).toFixed(1)} listens</b></div><div><small>Phones</small><b>${n(st.uniques)}</b></div></div></div>
       <div class="card"><div class="u-head"><h3>${I("users", 'width="16" height="16" style="vertical-align:-3px"')} Phones at once</h3><span class="badge accent">${Math.round(s.listeners / max * 100)}% of max</span></div>
         <div class="u-num"><b>${n(s.listeners)}</b><span>now / ${n(max)} max</span></div><div class="meter blue"><i style="width:${Math.min(100, s.listeners / max * 100)}%"></i></div>
@@ -565,7 +578,7 @@
     </div>
     <div class="card flush" style="margin-bottom:18px"><div class="card-head" style="padding:18px 20px 0"><div><h2>Display status</h2><p>Real-time status of your displays</p></div><a class="btn sm" href="#display">Manage displays ${I("arrow")}</a></div>
       <table><thead><tr><th>Display name</th><th>Status</th><th>Current listeners</th><th>Tonight's listens</th><th>Sources</th><th></th></tr></thead><tbody>
-      <tr><td><b>${esc(s.name)}</b></td><td><span style="color:${s.sourceOnline ? "var(--good)" : "var(--faint)"}">●</span> ${s.sourceOnline ? "Online" : "Offline"}</td><td>${I("users", 'width="14" height="14" style="vertical-align:-2px;color:var(--muted)"')} ${n(s.listeners)}</td><td>${n(tn.heard)}</td><td style="color:var(--gold)">1 / 1</td><td><a href="/xlights/" target="_blank" aria-label="Open show page">${I("eye", 'width="16" height="16"')}</a></td></tr>
+      <tr><td><b>${esc(s.name)}</b></td><td><span style="color:${s.sourceOnline ? "var(--good)" : "var(--faint)"}">●</span> ${s.sourceOnline ? "Online" : "Offline"}</td><td>${I("users", 'width="14" height="14" style="vertical-align:-2px;color:var(--muted)"')} ${n(s.listeners)}</td><td>${n(tn.heard)}</td><td style="color:var(--gold)">1 / 1</td><td><a href="${esc(showPage())}" target="_blank" aria-label="Open show page">${I("eye", 'width="16" height="16"')}</a></td></tr>
       </tbody></table></div>
     <div class="card"><h2>Recent activity</h2><p class="muted" style="margin:3px 0 14px;font-size:.88rem">Latest events from your display</p>
       <div class="activity">${(st.events || []).slice(0, 15).map((e) => `<div>${I(evIcon[e.kind] || "info")}<div><b style="font-size:.9rem">${esc(e.text)}</b><small>${esc(S.show.name)} · ${ago(e.t)}</small></div></div>`).join("") || '<div class="muted">Nothing yet.</div>'}</div></div>
@@ -575,15 +588,31 @@
 
   // ---------------------------------------------------------------- billing, signs, settings
   function viewBilling() {
+    if (!isOriginal()) {
+      const p = (S.stats && S.stats.plan) || {};
+      return `
+    <div class="page-head"><div><h1>Billing &amp; subscription</h1><div class="sub">Your plan and how you pay</div></div></div>
+    <div class="card" style="margin-bottom:18px"><h2>${esc(planName())} <span class="badge ${p.status === "suspended" ? "" : "good"}">${p.status === "suspended" ? "Paused" : "Active"}</span></h2>
+      <p class="muted" style="margin:4px 0 14px">Up to ${n(S.stats ? S.stats.maxListeners : 0)} phones at once${p.listens ? " and " + n(p.listens) + " listens a year" : ""}. Plans, payments and receipts are in your Sevans Account.</p>
+      <div class="row"><a class="btn primary" href="https://my.sevans.io/#/showsync" target="_blank">Change plan</a><a class="btn light" href="https://my.sevans.io/#/billing" target="_blank">Receipts</a><a class="btn" href="/xlights/sync/pricing/" target="_blank">Compare plans</a></div></div>`;
+    }
     return `
     <div class="page-head"><div><h1>Billing &amp; subscription</h1><div class="sub">Your plan and how you pay</div></div></div>
     <div class="card" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><div><h2>Sevans show plan <span class="badge good">Active</span></h2><p class="muted" style="margin:4px 0 0">Your own show, run by Sevans Technology. Every feature, no charge.</p></div><b style="font-size:1.6rem">$0</b></div></div>
-    <div class="card"><h2>For other shows</h2><p class="muted" style="margin:4px 0 14px">Home, Home Plus, Business and Business Pro plans bill yearly through Sevans Technology. Online checkout opens with sign-up.</p>
-      <div class="row"><a class="btn light" href="/xlights/sync/pricing/" target="_blank">View plans</a><a class="btn" href="mailto:hello@sevans.io?subject=Hepta%20Sync%20plan">Talk to us</a></div></div>`;
+    <div class="card"><h2>For other shows</h2><p class="muted" style="margin:4px 0 14px">Home, Home Plus, Business and Business Pro plans bill yearly through Sevans Account at my.sevans.io.</p>
+      <div class="row"><a class="btn light" href="/xlights/sync/pricing/" target="_blank">View plans</a><a class="btn" href="https://my.sevans.io/#/showsync" target="_blank">Sevans Account</a></div></div>`;
   }
   function viewSigns() {
+    if (!isOriginal()) {
+      const link = location.origin + showPage();
+      return `
+    <div class="page-head"><div><h1>Yard signs</h1><div class="sub">Get visitors from the street to your show page.</div></div></div>
+    <div class="card"><h2>Your show link</h2><p class="muted" style="margin:4px 0 14px">Put this link (as a QR code) and your display code on a sign by the street. Visitors can also open <b>sevans.io/xlights/listen</b> and tap "Find shows near me".</p>
+      <div class="filebox"><dl style="margin:0"><dt>Show link</dt><dd><a href="${esc(link)}" target="_blank" class="mono" style="font-size:.85rem">${esc(link)}</a></dd><dt>Display code</dt><dd class="mono">${S.display && S.display.code ? esc(S.display.code) : 'Make one on the <a href="#display">Display</a> page'}</dd></dl></div>
+      <p class="muted" style="margin:14px 0 0">Weatherproof printed signs from Sevans Technology: <a href="mailto:hello@sevans.io?subject=Yard%20signs%20for%20${encodeURIComponent(SHOW)}">ask for a quote</a>.</p></div>`;
+    }
     return `
-    <div class="page-head"><div><h1>Yard signs</h1><div class="sub">Get visitors from the street to your show page.</div></div><a class="btn light" href="/xlights/sign.html" target="_blank">${I("box")} Print a sign</a></div>
+    <div class="page-head"><div><h1>Yard signs</h1><div class="sub">Get visitors from the street to your show page.</div></div>${isOriginal() ? `<a class="btn light" href="/xlights/sign.html" target="_blank">${I("box")} Print a sign</a>` : ""}</div>
     <div class="cols">
       <div class="card"><h2>Print your own</h2><p class="muted" style="margin:4px 0 14px">A letter-size sign with your QR code and <b>sevans.io/lights</b>. Print it, slip it in a sheet protector, and zip-tie it to a stake.</p>
         <div class="signcard" style="grid-template-columns:110px minmax(0,1fr)"><img src="/xlights/qr.svg" alt="QR code for sevans.io/lights" style="width:110px;height:110px"><div><b class="mono" style="font-size:1rem">sevans.io/lights</b><p>${S.display && S.display.code ? `Display code <b class="mono">${esc(S.display.code)}</b> · ` : ""}Opens your show page with the Listen button.</p></div></div>
@@ -601,7 +630,7 @@
       <div class="card"><h2>Appearance</h2><p class="muted" style="margin:4px 0 12px">Choose how the dashboard looks on this device.</p>
         <div class="tabs" role="group" aria-label="Theme">${[["system", "Match my device"], ["dark", "Dark"], ["light", "Light"]].map(([k, l]) => `<button type="button" data-theme="${k}" aria-pressed="${theme === k}">${l}</button>`).join("")}</div></div>
       <div class="card"><h2>Show</h2><div class="filebox" style="margin:12px 0 0"><dl style="margin:0">
-        <dt>Show code</dt><dd class="mono">${SHOW}</dd><dt>Plugin</dt><dd><span class="mono" style="font-size:.75rem">${PLUGIN_URL}</span></dd><dt>Show page</dt><dd><a href="/xlights/" target="_blank">sevans.io/xlights</a></dd></dl></div></div>
+        <dt>Show code</dt><dd class="mono">${SHOW}</dd><dt>Plugin</dt><dd><span class="mono" style="font-size:.75rem">${PLUGIN_URL}</span></dd><dt>Show page</dt><dd><a href="${esc(showPage())}" target="_blank">${esc(location.host + showPage())}</a></dd></dl></div></div>
       <div class="card"><h2>Signed in on this device</h2><p class="muted" style="margin:4px 0 12px">You signed in with the show key. Anyone with the key can manage this show, so only share it with people who help run it.</p>
         <div class="row"><button class="btn" id="signOut2">Sign out</button><button class="btn" id="keyHow">Change the key</button></div></div>
       <div class="card" style="border-color:color-mix(in srgb,var(--bad) 40%,var(--line))"><h2 style="color:var(--bad)">Danger zone</h2><p class="muted" style="margin:4px 0 12px">Start your viewer statistics over: listens, phones, peaks and the night-by-night history. Songs, tracks and settings stay.</p>
@@ -631,7 +660,7 @@
   }
 
   // ---------------------------------------------------------------- start
-  function signOut() { store.del("hepta-sync-owner-key"); location.hash = ""; location.reload(); }
+  function signOut() { store.del(KEY_NAME); store.del("hepta-sync-show"); location.hash = ""; location.href = location.pathname; }
   $("signOut").onclick = signOut;
   $("avatar").onclick = () => ($("acctMenu").hidden = !$("acctMenu").hidden);
   document.addEventListener("click", (e) => { if (!$("acctMenu").hidden && !e.target.closest("#acctMenu,#avatar")) $("acctMenu").hidden = true; });
@@ -644,9 +673,20 @@
   $("login").onsubmit = async (e) => {
     e.preventDefault();
     key = $("key").value.trim();
+    const want = cleanId($("showId").value) || ORIGINAL;
+    if (want !== SHOW) {
+      // another show: check the key against it, then reload the dashboard for that show
+      const r2 = await fetch(`/xlights/api/show/${want}/stats`, { cache: "no-store", headers: { Authorization: "Bearer " + key } }).catch(() => null);
+      if (!r2 || !r2.ok) { $("loginErr").textContent = r2 && r2.status === 401 ? "That key didn't work for that show." : r2 && r2.status === 404 ? "No show with that ID." : "Couldn't reach Hepta Show Sync."; return; }
+      try { (($("remember").checked) ? localStorage : sessionStorage).setItem(want === ORIGINAL ? "hepta-sync-owner-key" : "hepta-sync-owner-key:" + want, key); } catch (e2) {}
+      store.set("hepta-sync-show", want, $("remember").checked);
+      location.href = location.pathname + "?show=" + want;
+      return;
+    }
     const r = await authed("/stats").catch(() => null);
-    if (!r || !r.ok) { $("loginErr").textContent = r && r.status === 401 ? "That key didn't work." : "Couldn't reach Hepta Sync."; return; }
-    store.set("hepta-sync-owner-key", key, $("remember").checked);
+    if (!r || !r.ok) { $("loginErr").textContent = r && r.status === 401 ? "That key didn't work." : r && r.status === 404 ? "No show with that ID." : "Couldn't reach Hepta Show Sync."; return; }
+    store.set(KEY_NAME, key, $("remember").checked);
+    store.set("hepta-sync-show", SHOW, $("remember").checked);
     start();
   };
   async function start() {
@@ -659,6 +699,7 @@
     setInterval(async () => { await loadStats(); render(); }, 20000);
     setInterval(async () => { await loadFiles(); }, 120000);
   }
-  if (key) authed("/stats").then((r) => { if (r.ok) start(); else { store.del("hepta-sync-owner-key"); $("login").hidden = false; } }).catch(() => { $("login").hidden = false; });
+  $("showId").value = SHOW;
+  if (key) authed("/stats").then((r) => { if (r.ok) start(); else { store.del(KEY_NAME); $("login").hidden = false; if (linkToken) $("loginErr").textContent = "That sign-in link has expired. Open the dashboard again from your Sevans Account."; } }).catch(() => { $("login").hidden = false; });
   else $("login").hidden = false;
 })();

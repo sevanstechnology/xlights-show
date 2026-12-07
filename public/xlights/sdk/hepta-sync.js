@@ -1,4 +1,4 @@
-/*! Hepta Sync listener SDK - (c) Sevans Technology
+/*! Hepta Show Sync listener SDK - (c) Sevans Technology
  *
  * Plays a show's soundtrack on this device, locked to the show's timeline.
  *
@@ -42,7 +42,7 @@
   const SILENT_WAV = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 
   // ---------------------------------------------------------------------------------
-  // Clock: offset between performance.now() and the Hepta Sync server clock.
+  // Clock: offset between performance.now() and the Hepta Show Sync server clock.
   // NTP-style: keep recent round trips, trust the one with the smallest round trip.
   // ---------------------------------------------------------------------------------
   class Clock {
@@ -513,7 +513,7 @@
         </details>
         <details id="plWrap" hidden><summary>Tonight's playlist</summary><ol id="pl"></ol></details>
         <details id="stWrap" hidden><summary>Show times</summary><ol id="times"></ol></details>
-        <div class="foot">Synced by Hepta Sync from <a href="https://sevans.io" target="_blank" rel="noopener">Sevans Technology</a> · <span id="lc"></span></div>
+        <div class="foot">Synced by Hepta Show Sync from <a href="https://sevans.io" target="_blank" rel="noopener">Sevans Technology</a> · <span id="lc"></span></div>
       </div>`;
       const $ = (id) => root.getElementById(id);
       this.$ = $;

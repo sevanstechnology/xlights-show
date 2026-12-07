@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D17">
-<title>Find a show · Hepta Sync</title>
+<title>Find a show · Hepta Show Sync</title>
 <meta name="description" content="Find a light show near you and hear its music on your phone.">
 <link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/xlights/sync/sync.css">
@@ -32,7 +32,7 @@
 </head>
 <body>
 <main>
-  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync</a>
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Show Sync</a>
   <div>
     <h1>Hear the show on your phone</h1>
     <p style="margin-top:8px">Find a show near you, tap Listen, and the music plays in step with the lights.</p>
@@ -67,10 +67,10 @@
       try {
         const r = await fetch(`/xlights/api/nearby?lat=${lat}&lng=${lng}`);
         const { shows } = await r.json();
-        if (!shows.length) { $("status").textContent = "No Hepta Sync shows right around you. Try the code on the show's sign."; $("list").innerHTML = ""; return; }
+        if (!shows.length) { $("status").textContent = "No Hepta Show Sync shows right around you. Try the code on the show's sign."; $("list").innerHTML = ""; return; }
         $("status").textContent = "";
         $("list").innerHTML = shows.map((s) => `<li><a href="${esc(s.page)}"><span><b>${esc(s.name)}</b><br><small>${s.onNow ? "On now" : "Show is off right now"}</small></span><small>${(s.meters / 1609).toFixed(1)} mi</small></a></li>`).join("");
-      } catch (e) { $("status").textContent = "Couldn't reach Hepta Sync. Check your signal and try again."; }
+      } catch (e) { $("status").textContent = "Couldn't reach Hepta Show Sync. Check your signal and try again."; }
     }, () => { $("status").textContent = "Location is off. Use the show code instead."; }, { enableHighAccuracy: true, timeout: 12000 });
   };
 </script>

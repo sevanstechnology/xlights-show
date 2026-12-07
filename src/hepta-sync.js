@@ -1,5 +1,11 @@
-// Hepta Sync, built into the light show page: the show's music on every phone, locked to the lights.
+// Hepta Show Sync (internal name hepta-sync): a light show's music on every phone, locked to the lights.
 // (c) Sevans Technology
+//
+// One Durable Object per show. Blossom Time (SYNC_SHOW) is the original show and keeps its key in UPDATE_KEY_SHA256;
+// every other show is created by Sevans Account (my.sevans.io) through /xlights/api/internal/* and keeps the SHA-256
+// of its own key, its plan and its limits in its Durable Object.
+//
+//   POST /xlights/api/internal/<action>           sevans-io only (service binding; see internal())
 //
 //   GET  /xlights/api/time                        shared clock (phones and FPP measure their offset to it)
 //   GET  /xlights/api/show/<show>                 public details, live timeline, playlist
@@ -17,8 +23,9 @@
 //   GET  /xlights/api/code/<CODE>                 4-character display code -> show page
 //   GET  /xlights/api/nearby?lat=&lng=            public shows whose area covers this spot
 //
-// The key is the same one FPP already uses for /xlights/show/api/update: only its SHA-256 is kept here
-// (UPDATE_KEY_SHA256 in wrangler.jsonc). Songs are stored in the SHOW_KV namespace in 20 MB pieces (95 MB per song max).
+// Keys: Blossom Time's is the one FPP already uses for /xlights/show/api/update (only its SHA-256, UPDATE_KEY_SHA256).
+// Other shows: only the SHA-256 of the key is kept, in the show's Durable Object. Dashboard links from my.sevans.io
+// and sevans.io/admin carry a random 12-hour token, also kept only as a SHA-256. Songs are stored in the SHOW_KV namespace in 20 MB pieces (95 MB per song max).
 //
 // Timing: every Cloudflare edge shares one clock. FPP and each phone measure their offset to it with
 // /api/time, FPP reports where the song is on that clock, and phones play from the same spot.
@@ -63,6 +70,18 @@ async function keyOk(request, env) {
   if (!k || !env.UPDATE_KEY_SHA256) return false;
   return safeEqual(await sha256Hex(k), env.UPDATE_KEY_SHA256.toLowerCase());
 }
+// owner of this show: Blossom Time's key, the show's own key, or a dashboard token (checked by the show itself)
+async function ownerAt(request, env, slug) {
+  if (slug === env.SYNC_SHOW && (await keyOk(request, env))) return true;
+  const k = bearer(request);
+  if (!k) return false;
+  const r = await env.SHOWS.get(env.SHOWS.idFromName(slug)).fetch(new Request("https://show/auth", { method: "POST", headers: { Authorization: "Bearer " + k, "X-Hepta-Show": slug } }));
+  return r.ok;
+}
+const randomToken = (prefix, n = 32) => {
+  const A = "abcdefghijkmnopqrstuvwxyz23456789";
+  return prefix + Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => A[x % A.length]).join("");
+};
 // media names come from FPP's music folder; keep them flat and harmless
 function cleanMediaName(name) {
   let n = "";
@@ -85,20 +104,18 @@ export async function handleSync(request, env) {
     return new Response(`{"t":${t}}`, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
 
-  // 4-character display code and "shows near me": this site runs one show, so ask it
-  const cm = p.match(/^\/xlights\/api\/code\/([A-Za-z0-9]{4})$/);
-  if ((cm || p === "/xlights/api/nearby") && env.SYNC_SHOW) {
-    const show = env.SHOWS.get(env.SHOWS.idFromName(env.SYNC_SHOW));
-    const q = cm ? `code=${cm[1].toUpperCase()}` : url.search.slice(1);
-    return show.fetch(new Request(`https://show/lookup?${q}`, { headers: { "X-Hepta-Show": env.SYNC_SHOW } }));
-  }
+  if (p.startsWith("/xlights/api/internal/")) return internal(request, env, p.slice("/xlights/api/internal/".length));
 
-  const m = p.match(/^\/xlights\/api\/show\/([a-z0-9-]+)(\/.*)?$/);
+  // 4-character display code and "shows near me", across every show (registry in SHOW_KV, written by each show)
+  const cm = p.match(/^\/xlights\/api\/code\/([A-Za-z0-9]{4})$/);
+  if (cm) return codeLookup(env, cm[1].toUpperCase());
+  if (p === "/xlights/api/nearby") return nearby(env, url);
+
+  const m = p.match(/^\/xlights\/api\/show\/([a-z0-9-]{2,60})(\/.*)?$/);
   if (!m) return err(404, "not found");
   const slug = m[1], rest = m[2] || "/";
-  // this site runs one show, plus the always-on "demo" show behind the Hear the sync page
+  // the always-on "demo" show behind the Hear the sync page; every other show must exist (the show object checks)
   const demo = slug === DEMO_SLUG;
-  if (!demo && (!env.SYNC_SHOW || slug !== env.SYNC_SHOW)) return err(404, "no such show");
   if (demo && rest.startsWith("/media/")) {
     if (request.method !== "GET" && request.method !== "HEAD") return err(405, "the demo is read-only");
     return env.ASSETS.fetch(new Request(new URL(DEMO_ASSET, url).toString(), { method: request.method, headers: request.headers }));
@@ -107,7 +124,7 @@ export async function handleSync(request, env) {
 
   // owner dashboard: which songs are uploaded
   if (rest === "/media" && request.method === "GET") {
-    if (!(await keyOk(request, env))) return err(401, "show key required");
+    if (!(await ownerAt(request, env, slug))) return err(401, "show key required");
     const prefix = `sync-media-meta:${slug}/`, files = [];
     let cursor;
     do {
@@ -138,15 +155,94 @@ export async function handleSync(request, env) {
   const fwd = new URL(request.url);
   fwd.pathname = rest;
   const h = new Headers(request.headers);
+  h.delete(INTERNAL_HEADER); // only internal() may reach the show's /admin/* calls
   h.set("X-Hepta-Show", slug);
   return show.fetch(new Request(fwd.toString(), { method: request.method, headers: h, body: request.body }));
+}
+
+// ---------------------------------------------------------------- shows registry and Sevans Account calls
+const INTERNAL_HEADER = "X-Hepta-Internal";
+const REG = "sync-reg:";
+
+async function codeLookup(env, code) {
+  const slug = await env.SHOW_KV.get("sync-code:" + code);
+  if (slug) {
+    const r = await env.SHOW_KV.getWithMetadata(REG + slug);
+    const md = r && r.metadata;
+    if (md && md.status !== "suspended") return json({ slug, name: md.name, page: md.page });
+  }
+  // the original show, from before the registry
+  if (!env.SYNC_SHOW) return err(404, "no show with that code");
+  const show = env.SHOWS.get(env.SHOWS.idFromName(env.SYNC_SHOW));
+  return show.fetch(new Request(`https://show/lookup?code=${code}`, { headers: { "X-Hepta-Show": env.SYNC_SHOW } }));
+}
+
+async function nearby(env, url) {
+  const lat = +url.searchParams.get("lat"), lng = +url.searchParams.get("lng");
+  if (!isFinite(lat) || !isFinite(lng)) return json({ shows: [] });
+  const R = 6371000, rad = (x) => (x * Math.PI) / 180;
+  const near = [];
+  let cursor, legacySeen = false;
+  do {
+    const page = await env.SHOW_KV.list({ prefix: REG, cursor });
+    for (const k of page.keys) {
+      const md = k.metadata || {}, slug = k.name.slice(REG.length);
+      if (slug === env.SYNC_SHOW) legacySeen = true;
+      if (!md.public || md.status === "suspended" || !isFinite(md.lat) || !isFinite(md.lng) || md.lat === null) continue;
+      const a = Math.sin(rad(lat - md.lat) / 2) ** 2 + Math.cos(rad(md.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - md.lng) / 2) ** 2;
+      if (2 * R * Math.asin(Math.sqrt(a)) <= (Number(md.radiusM) || 805) + 150) near.push(slug);
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  if (env.SYNC_SHOW && !legacySeen) near.push(env.SYNC_SHOW);
+  // each show answers for itself (distance and whether it is playing right now)
+  const shows = [];
+  for (const slug of near.slice(0, 12)) {
+    const r = await env.SHOWS.get(env.SHOWS.idFromName(slug)).fetch(new Request(`https://show/lookup?lat=${lat}&lng=${lng}`, { headers: { "X-Hepta-Show": slug } }));
+    if (r.ok) shows.push(...((await r.json()).shows || []));
+  }
+  shows.sort((a, b) => a.meters - b.meters);
+  return json({ shows });
+}
+
+// Sevans Account (sevans-io) creates and manages shows here. It reaches this Worker only through its service binding:
+// this Worker has no public route of its own (workers_dev is off), and sevans-io refuses /xlights/api/internal/* from the
+// internet and strips X-Sevans-Internal. When SYNC_HUB_KEY is set (in both Workers), it must match as well.
+async function internal(request, env, action) {
+  if (request.method !== "POST" || request.headers.get("X-Sevans-Internal") !== "1") return err(404, "not found");
+  if (env.SYNC_HUB_KEY && !safeEqual(request.headers.get("X-Sevans-Hub-Key") || "", env.SYNC_HUB_KEY)) return err(404, "not found");
+  const b = await request.json().catch(() => ({}));
+  const call = (slug, path, body = {}) => env.SHOWS.get(env.SHOWS.idFromName(slug)).fetch(new Request("https://show/admin/" + path, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Hepta-Show": slug, [INTERNAL_HEADER]: "1" }, body: JSON.stringify(body) }));
+  const okSlug = (x) => typeof x === "string" && /^[a-z0-9-]{2,60}$/.test(x) && x !== DEMO_SLUG;
+  if (action === "create") {
+    const base = String(b.name || "show").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "show";
+    for (let i = 0; i < 5; i++) {
+      const slug = `${base}-${randomToken("", 4)}`;
+      const r = await call(slug, "create", { ...b, slug });
+      if (r.status !== 409) return r;
+    }
+    return err(409, "could not pick a show id - try again");
+  }
+  if (action === "summaries") {
+    const slugs = (Array.isArray(b.slugs) ? b.slugs : []).filter(okSlug).slice(0, 200);
+    const out = {};
+    await Promise.all(slugs.map(async (slug) => { const r = await call(slug, "summary"); if (r.ok) out[slug] = await r.json(); }));
+    return json({ shows: out });
+  }
+  if (["update", "rotate", "token", "adopt"].includes(action)) {
+    if (!okSlug(b.slug)) return err(400, "show id required");
+    if (action === "adopt" && b.slug !== env.SYNC_SHOW) return err(400, "only the original show can be adopted");
+    return call(b.slug, action, b);
+  }
+  return err(404, "not found");
 }
 
 async function media(request, env, slug, name) {
   if (!name) return err(400, "bad file name");
   const key = `sync-media:${slug}/${name}`, metaKey = `sync-media-meta:${slug}/${name}`;
   if (request.method === "PUT" || request.method === "DELETE") {
-    if (!(await keyOk(request, env))) return err(401, "show key required");
+    if (!(await ownerAt(request, env, slug))) return err(401, "show key required");
     const old = await env.SHOW_KV.get(metaKey, { type: "json" });
     if (request.method === "DELETE") {
       await env.SHOW_KV.delete(metaKey);
@@ -267,7 +363,7 @@ async function art(request, env, slug, name) {
   if (!name) return err(400, "bad file name");
   const k = (kind) => `sync-art:${kind}:${slug}/${name}`;
   if (request.method === "PUT" || request.method === "DELETE") {
-    if (!(await keyOk(request, env))) return err(401, "show key required");
+    if (!(await ownerAt(request, env, slug))) return err(401, "show key required");
     const kind = new URL(request.url).searchParams.get("from") === "file" ? "file" : "custom";
     if (request.method === "DELETE") { await env.SHOW_KV.delete(k(kind)); return json({ ok: true }); }
     const img = await readImage(request);
@@ -294,7 +390,7 @@ async function art(request, env, slug, name) {
 async function photo(request, env, slug, toShow) {
   const key = `sync-photo:${slug}`;
   if (request.method === "PUT") {
-    if (!(await keyOk(request, env))) return err(401, "show key required");
+    if (!(await ownerAt(request, env, slug))) return err(401, "show key required");
     const img = await readImage(request);
     if (img.error) return img.error;
     await env.SHOW_KV.put(key, img.buf, { metadata: { type: img.type, uploaded: Date.now() } });
@@ -322,7 +418,8 @@ export class Show {
     this.env = env;
     this.tz = env.SYNC_TZ || "America/Los_Angeles";
     ctx.blockConcurrencyWhile(async () => {
-      const got = await ctx.storage.get(["timeline", "info", "stats", "display", "events"]);
+      const got = await ctx.storage.get(["timeline", "info", "stats", "display", "events", "account"]);
+      this.account = got.get("account") || null;
       this.timeline = got.get("timeline") || { status: "idle", seq: 0 };
       this.info = got.get("info") || { playlist: [], showTimes: [] };
       this.stats = got.get("stats") || {};
@@ -331,13 +428,114 @@ export class Show {
       const s = this.stats;
       for (const k of ["peak", "peakAt", "sessions", "uniques", "listenMs", "heard", "songs", "limitHits"]) s[k] = s[k] || 0;
       s.nights = s.nights || {}; s.hours = s.hours || {}; s.platforms = s.platforms || {};
+      s.years = s.years || { [String(new Date().getUTCFullYear())]: s.heard };
     });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"hb"}', '{"type":"hb"}'));
   }
 
   // ---------- helpers ----------
   listeners() { return this.ctx.getWebSockets("listener").length; }
-  maxListeners() { return Number(this.env.SYNC_MAX_LISTENERS) || 2000; }
+  maxListeners() {
+    const a = this.account;
+    if (a && a.limits && Number(a.limits.listeners) > 0) return Number(a.limits.listeners);
+    return a ? 15 : Number(this.env.SYNC_MAX_LISTENERS) || 2000;
+  }
+  year() { return this.local().date.slice(0, 4); }
+  paused() { return !!(this.account && this.account.status === "suspended"); }
+  // the original show (SYNC_SHOW), the demo, or a show made by Sevans Account
+  known(slug) { return slug === DEMO_SLUG || (!!this.env.SYNC_SHOW && slug === this.env.SYNC_SHOW) || !!this.account; }
+  async isOwner(request, slug) {
+    const k = bearer(request);
+    if (!k) return false;
+    if (slug === this.env.SYNC_SHOW && (await keyOk(request, this.env))) return true;
+    const a = this.account;
+    if (!a) return false;
+    const h = await sha256Hex(k);
+    if (a.keyHash && safeEqual(h, a.keyHash)) return true;
+    const now = Date.now();
+    return (a.tokens || []).some((t) => t.exp > now && safeEqual(h, t.h));
+  }
+  async saveAccount() { await this.ctx.storage.put("account", this.account); }
+  // the registry entry that code and "near me" lookups read (KV metadata, so a listing needs no extra reads)
+  async register(slug) {
+    if (!slug || slug === DEMO_SLUG) return;
+    const d = this.publicDisplay(), D = this.display, kv = this.env.SHOW_KV;
+    const md = { name: d.name.slice(0, 80), page: d.page.slice(0, 200), public: d.public, status: this.paused() ? "suspended" : "active",
+      lat: isFinite(D.lat) ? D.lat : null, lng: isFinite(D.lng) ? D.lng : null, radiusM: D.radiusM || 805, code: D.code || "" };
+    const old = await kv.getWithMetadata(REG + slug);
+    const was = old && old.metadata && old.metadata.code;
+    if (was && was !== md.code) await kv.delete("sync-code:" + was);
+    if (md.code) await kv.put("sync-code:" + md.code, slug);
+    await kv.put(REG + slug, "", { metadata: md });
+    if (!this.registered) { this.registered = true; await this.ctx.storage.put("registered", 1); }
+  }
+  summary(slug) {
+    const a = this.account || {}, s = this.stats, I = this.info;
+    return {
+      slug, name: this.publicDisplay().name, page: this.publicDisplay().page, code: this.display.code || "",
+      plan: a.plan || (slug === this.env.SYNC_SHOW ? "original" : ""), planName: a.planName || "", limits: { listeners: this.maxListeners(), listens: (a.limits && a.limits.listens) || 0 },
+      status: a.status || "active", owner: a.owner || null, created: a.created || 0, hasKey: !!a.keyHash || slug === this.env.SYNC_SHOW,
+      online: this.online(), lastSeen: this.timeline.updated || 0, playing: this.online() && this.timeline.status === "playing" ? this.named(this.timeline).title : "",
+      listening: this.listeners(), listensThisYear: (s.years || {})[this.year()] || 0, listens: s.heard, sessions: s.sessions, peak: s.peak,
+      songs: (I.playlist || []).length, source: I.source ? { fpp: I.source.fpp, plugin: I.source.plugin, host: I.source.host } : null,
+    };
+  }
+  async admin(p, request, slug) {
+    const b = await request.json().catch(() => ({}));
+    const planOf = (x) => ({ plan: clipText(x.plan, 40), planName: clipText(x.planName, 80),
+      limits: { listeners: Math.max(1, Math.min(100000, Number(x.limits && x.limits.listeners) || 15)), listens: Math.max(0, Number(x.limits && x.limits.listens) || 0) } });
+    const owner = (o) => (o && typeof o === "object" ? { email: clipText(o.email, 200), id: clipText(o.id, 60), name: clipText(o.name, 80) } : null);
+    if (p === "/admin/create") {
+      if (this.account || slug === this.env.SYNC_SHOW) return err(409, "that show already exists");
+      const key = randomToken("hss_");
+      this.account = { ...planOf(b), keyHash: await sha256Hex(key), tokens: [], status: "active", owner: owner(b.owner), created: Date.now() };
+      await this.saveAccount();
+      this.display = { name: clipText(b.name, 80) || "Light show", page: `/xlights/sync/play/?show=${slug}`, public: true };
+      await this.ctx.storage.put("display", this.display);
+      await this.event("created", `Show created on the ${this.account.planName || this.account.plan} plan`);
+      await this.register(slug);
+      return json({ slug, key, show: this.summary(slug) });
+    }
+    if (p === "/admin/adopt") {
+      // the original show joins Sevans Account; its existing key keeps working
+      this.account = { ...(this.account || { keyHash: "", tokens: [], created: Date.now() }), ...planOf(b), status: "active", owner: owner(b.owner) };
+      await this.saveAccount();
+      await this.register(slug);
+      return json({ slug, show: this.summary(slug) });
+    }
+    if (!this.known(slug) || slug === DEMO_SLUG) return err(404, "no such show");
+    if (p === "/admin/summary") return json(this.summary(slug));
+    if (!this.account) this.account = { keyHash: "", tokens: [], status: "active", created: Date.now(), plan: "original", planName: "", limits: { listeners: Number(this.env.SYNC_MAX_LISTENERS) || 2000, listens: 0 } };
+    const A = this.account;
+    if (p === "/admin/update") {
+      if (b.plan) Object.assign(A, planOf(b));
+      if ("owner" in b) A.owner = owner(b.owner);
+      if (b.status === "suspended" || b.status === "active") {
+        if (A.status !== b.status) await this.event(b.status === "suspended" ? "paused" : "resumed", b.status === "suspended" ? "Show paused by Sevans Technology" : "Show resumed");
+        A.status = b.status;
+        if (A.status === "suspended") for (const ws of this.ctx.getWebSockets("listener")) { try { ws.close(4003, "show paused"); } catch {} }
+      }
+      if (b.name) { this.display.name = clipText(b.name, 80); await this.ctx.storage.put("display", this.display); }
+      await this.saveAccount();
+      await this.register(slug);
+      return json({ ok: true, show: this.summary(slug) });
+    }
+    if (p === "/admin/rotate") {
+      const key = randomToken("hss_");
+      A.keyHash = await sha256Hex(key);
+      await this.saveAccount();
+      await this.event("key", "Show key changed - paste the new key into the FPP plugin");
+      return json({ slug, key });
+    }
+    if (p === "/admin/token") {
+      const token = randomToken("hst_"), now = Date.now(), exp = now + 12 * 3600e3;
+      A.tokens = (A.tokens || []).filter((t) => t.exp > now).slice(-19);
+      A.tokens.push({ h: await sha256Hex(token), exp });
+      await this.saveAccount();
+      return json({ slug, token, expires: exp });
+    }
+    return err(404, "not found");
+  }
   local(ts = Date.now()) {
     const P = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: this.tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ts)).map((x) => [x.type, x.value]));
     return { date: `${P.year}-${P.month}-${P.day}`, hour: +P.hour };
@@ -417,14 +615,19 @@ export class Show {
     const url = new URL(request.url);
     const p = url.pathname;
     const slug = request.headers.get("X-Hepta-Show") || "";
-    const owner = () => keyOk(request, this.env);
+    const owner = () => this.isOwner(request, slug);
+    if (p.startsWith("/admin/")) return request.headers.get(INTERNAL_HEADER) === "1" ? this.admin(p, request, slug) : err(404, "not found");
+    if (!this.known(slug)) return err(404, "no such show");
+    if (p === "/auth") return (await owner()) ? json({ ok: true }) : err(401, "show key required");
+    if (!this.registered && slug !== DEMO_SLUG && !(await this.ctx.storage.get("registered"))) await this.register(slug);
+    else this.registered = true;
     if (slug === DEMO_SLUG) {
       this.timeline = { ...DEMO_TIMELINE, updated: Date.now() };
       this.info = { name: "Hear the sync", playlist: [{ file: DEMO_FILE, title: DEMO_TIMELINE.title, artist: DEMO_TIMELINE.artist, duration: 32 }], showTimes: [] };
       this.display = { name: "Hear the sync", public: false };
     }
 
-    if (p === "/" && request.method === "GET") return json(this.publicInfo(slug));
+    if (p === "/" && request.method === "GET") return json({ ...this.publicInfo(slug), paused: this.paused() });
 
     // 4-character code / nearby lookups (single-show site)
     if (p === "/lookup") {
@@ -446,6 +649,7 @@ export class Show {
 
     if (p === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return err(426, "websocket only");
+      if (this.paused()) return err(503, "this show is paused");
       if (this.listeners() >= this.maxListeners()) {
         this.stats.limitHits++; this.stats.lastLimitHit = Date.now();
         await this.saveStats();
@@ -466,6 +670,7 @@ export class Show {
     // ---- from FPP ----
     if (p === "/state" && request.method === "POST") {
       if (!(await owner())) return err(401, "show key required");
+      if (this.paused()) return err(403, "this show is paused - contact Sevans Technology");
       const b = await request.json().catch(() => null);
       if (!b) return err(400, "json body required");
       const now = Date.now();
@@ -560,6 +765,7 @@ export class Show {
       } else if (b.code === "") D.code = "";
       await this.ctx.storage.put("display", D);
       await this.event("display", "Display details updated");
+      await this.register(slug);
       this.broadcast({ type: "info", show: this.publicInfo(slug) });
       return json({ ok: true, display: { ...this.publicDisplay(), code: D.code || "", lat: D.lat ?? null, lng: D.lng ?? null, radiusM: D.radiusM || 805, autofill: D.autofill !== false } });
     }
@@ -571,7 +777,10 @@ export class Show {
         await this.saveStats();
         await this.event("reset", "Viewer statistics reset");
       }
+      const a = this.account || {};
       return json({ ...this.stats, listeningNow: this.listeners(), maxListeners: this.maxListeners(), tonight: this.night(),
+        plan: { code: a.plan || (slug === this.env.SYNC_SHOW ? "original" : ""), name: a.planName || "", listens: (a.limits && a.limits.listens) || 0, status: a.status || "active" },
+        listensThisYear: (this.stats.years || {})[this.year()] || 0, slug, page: this.publicDisplay().page, original: slug === this.env.SYNC_SHOW,
         source: this.info.source || null, timelineUpdated: this.timeline.updated || 0, online: this.online(), events: this.events });
     }
 
@@ -679,6 +888,7 @@ export class Show {
       ws.serializeAttachment(a);
       const s = this.stats, n = this.nightStats(), h = this.local().hour;
       s.heard++; n.heard = (n.heard || 0) + 1;
+      s.years = s.years || {}; s.years[this.year()] = (s.years[this.year()] || 0) + 1;
       s.hours[h] = (s.hours[h] || 0) + 1;
       s.platforms[a.platform || "other"] = (s.platforms[a.platform || "other"] || 0) + 1;
       await this.saveStats();

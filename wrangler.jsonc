@@ -7,7 +7,8 @@
   "name": "xlights-show",
   "compatibility_date": "2026-11-01",
   "main": "src/worker.js",
-  "workers_dev": true,
+  // no public route: only sevans-io reaches this Worker (service binding), so /xlights/api/internal/* is private
+  "workers_dev": false,
   "preview_urls": false,
   "assets": {
     "directory": "./public",
@@ -29,6 +30,8 @@
     "SYNC_SHOW": "blossom-time",
     "SYNC_SHOW_NAME": "Blossom Time Show",
     "SYNC_MAX_LISTENERS": "2000"
+    // optional secret SYNC_HUB_KEY (wrangler secret put SYNC_HUB_KEY, same value in sevans-io): an extra check on
+    // Sevans Account's calls to /xlights/api/internal/*
   },
   "observability": { "enabled": true }
 }

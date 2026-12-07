@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D17">
+<title>Listen to the show · Hepta Show Sync</title>
+<meta name="description" content="Hear this light show's music on your phone, in step with the lights.">
+<link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/xlights/sync/sync.css">
+<style>
+  :root{--ink:#0B0D17;--panel:#141829;--line:#242a40;--text:#E6E9F2;--muted:#A8B0C2;--accent:#7C5CFF}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--text);font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 16px 32px;background:radial-gradient(120% 60% at 50% -10%,rgba(124,92,255,.28),transparent 60%),var(--ink)}
+  main{max-width:560px;margin:0 auto;display:grid;gap:18px}
+  a.brand{display:flex;gap:10px;align-items:center;color:var(--text);text-decoration:none;font-weight:700}
+  a.brand img{width:30px;height:30px}
+  h1{font-size:2rem;line-height:1.1;margin:8px 0 0;overflow-wrap:anywhere}
+  p{color:var(--muted);line-height:1.55;margin:0}
+  .photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;border:1px solid var(--line)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+  .foot{font-size:.9rem;text-align:center}
+  .foot a{color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Show Sync</a>
+  <div>
+    <h1 id="name">Light show</h1>
+    <p id="about" style="margin-top:8px">Tap Listen and the music plays in step with the lights. No app needed.</p>
+    <p id="hours" style="margin-top:6px" hidden></p>
+  </div>
+  <img class="photo" id="photo" alt="" hidden>
+  <div class="card" id="player"><p id="missing" hidden>We couldn't find that show. Check the link or the code on the show's sign.</p></div>
+  <p class="foot">Looking for another show? <a href="/xlights/listen/">Find a show near you</a></p>
+</main>
+<script src="/xlights/sdk/hepta-sync.js"></script>
+<script>
+(() => {
+  const slug = (new URLSearchParams(location.search).get("show") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60);
+  const $ = (id) => document.getElementById(id);
+  if (!slug) { $("missing").hidden = false; return; }
+  fetch(`/xlights/api/show/${slug}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((s) => {
+    if (!s) { $("missing").hidden = false; return; }
+    document.title = `${s.name} · Hepta Show Sync`;
+    $("name").textContent = s.name;
+    if (s.description) $("about").textContent = s.description;
+    if (s.hours) { $("hours").textContent = s.hours; $("hours").hidden = false; }
+    if (s.photo) { $("photo").src = `/xlights/api/show/${slug}/${s.photo}`; $("photo").hidden = false; }
+    if (s.paused) { $("missing").textContent = "This show isn't taking listeners right now."; $("missing").hidden = false; return; }
+    const el = document.createElement("hepta-sync-player");
+    el.setAttribute("show", slug);
+    $("player").appendChild(el);
+  }).catch(() => { $("missing").hidden = false; });
+})();
+</script>
+</body>
+</html>

@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D17">
-<title>Docs – Hepta Sync</title>
-<meta name="description" content="Set up Hepta Sync with Falcon Player, put the player on your site and read your audience numbers.">
-<meta property="og:title" content="Docs – Hepta Sync">
-<meta property="og:description" content="Set up Hepta Sync with Falcon Player, put the player on your site and read your audience numbers.">
+<title>Docs – Hepta Show Sync</title>
+<meta name="description" content="Set up Hepta Show Sync with Falcon Player, put the player on your site and read your audience numbers.">
+<meta property="og:title" content="Docs – Hepta Show Sync">
+<meta property="og:description" content="Set up Hepta Show Sync with Falcon Player, put the player on your site and read your audience numbers.">
 <link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/xlights/sync/sync.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="hs"><div class="wrap"><nav aria-label="Hepta Sync">
-  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync <small>by Sevans Technology</small></a>
+<header class="hs"><div class="wrap"><nav aria-label="Hepta Show Sync">
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Show Sync <small>by Sevans Technology</small></a>
   <a class="l" href="/xlights/sync/how-it-works/">How it works</a><a class="l" href="/xlights/sync/hear-the-sync/">Hear the sync</a><a class="l" href="/xlights/sync/pricing/">Pricing</a><a class="l" href="/xlights/sync/docs/" aria-current=page>Docs</a><a class="l" href="/xlights/sync/downloads/">Downloads</a>
-  <a class="btn s sm" href="/xlights/dashboard/">Dashboard</a>
+  <a class="btn s sm" href="https://my.sevans.io/#/showsync">Sign in</a>
   <button class="menu" type="button" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))">Menu</button>
 </nav></div></header>
 <main id="main">
@@ -41,29 +41,30 @@
 </style>
 <div class="wrap docs">
   <aside aria-label="Docs contents"><h4>Getting started</h4><ul><li><a href="#intro">Introduction</a></li><li><a href="#setup">Setup guide</a></li><li><a href="#checklist">Opening night checklist</a></li></ul><h4>Show sources</h4><ul><li><a href="#fpp">FPP plugin</a></li><li><a href="#timing">Timing nudge</a></li><li><a href="#other">Other players</a></li></ul><h4>Your audience</h4><ul><li><a href="#player">The listener player</a></li><li><a href="#delay">Car & Bluetooth delay</a></li><li><a href="#qr">QR codes & yard signs</a></li><li><a href="#embed">Player on your own website</a></li><li><a href="#stats">Dashboard & statistics</a></li></ul><h4>Reference</h4><ul><li><a href="#api">API</a></li><li><a href="#trouble">Troubleshooting</a></li><li><a href="#plans">Plans & limits</a></li></ul></aside>
-  <div><h1 style="font-size:2.4rem;margin-top:0">Hepta Sync docs</h1><article id="intro"><div class="eyebrow">Getting started</div><h2>Introduction</h2><p>Hepta Sync plays your show's music on your audience's phones, locked to your lights. Your show player is the clock: the Hepta Sync plugin reports where the soundtrack is, and every phone plays from that exact spot, correcting itself as it goes.</p>
-<p>You need: a show run by <b>Falcon Player (FPP) 6 or newer</b> with an internet connection (outbound only), your songs as audio files in FPP's music folder, and a show code and key from Sevans Technology.</p>
+  <div><h1 style="font-size:2.4rem;margin-top:0">Hepta Show Sync docs</h1><article id="intro"><div class="eyebrow">Getting started</div><h2>Introduction</h2><p>Hepta Show Sync plays your show's music on your audience's phones, locked to your lights. Your show player is the clock: the Hepta Show Sync plugin reports where the soundtrack is, and every phone plays from that exact spot, correcting itself as it goes.</p>
+<p>You need: a show run by <b>Falcon Player (FPP) 6 or newer</b> with an internet connection (outbound only), your songs as audio files in FPP's music folder, and a free Sevans Account at <a href="https://my.sevans.io/#/showsync">my.sevans.io</a>, where you make your show and get its show code and key.</p>
 <p>Visitors need a phone with a modern browser. There's nothing to install.</p></article><article id="setup"><div class="eyebrow">Getting started</div><h2>Setup guide</h2><ol>
+<li><b>Make your show.</b> Sign in at <a href="https://my.sevans.io/#/showsync">my.sevans.io › Light shows</a> and choose <b>Create show</b>. Copy the show code and show key it gives you (the key is shown once; you can always make a new one there).</li>
 <li><b>Install the plugin.</b> In FPP open <b>Content Setup › Plugin Manager</b>, paste <code>https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json</code> into the box at the top, load it and press <b>Install</b>. Restart FPPD when asked.</li>
-<li><b>Connect your show.</b> FPP › Content Setup › <b>Hepta Sync</b>: enter the server, your show code and show key, then Save.</li>
+<li><b>Connect your show.</b> FPP › Content Setup › <b>Hepta Show Sync</b>: enter server <code>https://sevans.io/xlights</code>, your show code and show key, then Save.</li>
 <li><b>Fill in what visitors see:</b> show name, show times, a message (headlights, parking) and links such as a donation page.</li>
-<li><b>Check it:</b> the plugin page's header should say <b>Connected</b>. If not, use <b>Status › Start / restart Hepta Sync</b>.</li>
+<li><b>Check it:</b> the plugin page's header should say <b>Connected</b>. If not, use <b>Status › Start / restart Hepta Show Sync</b>.</li>
 <li><b>Turn on MultiSync</b> for the tightest timing (FPP › Status/Control › MultiSync › Send MultiSync, Multicast).</li>
 <li><b>Upload your songs.</b> Songs in your playlists upload by themselves, with their album art; <b>Songs › Upload every song</b> sends the whole music folder.</li>
 <li><b>Test with two phones</b> side by side on the show page.</li>
 </ol></article><article id="checklist"><div class="eyebrow">Getting started</div><h2>Opening night checklist</h2><ul>
 <li>Dashboard shows <b>FPP connected</b> and every song in tonight's playlist <b>✓ Uploaded</b>.</li>
-<li>Your yard sign's QR code opens your show page (test it with a phone camera).</li>
+<li>Your yard sign's QR code opens your show page (your listener page link is on your show at my.sevans.io) (test it with a phone camera).</li>
 <li>Two phones side by side sound like one. If every phone is early or late against the lights, adjust <b>Timing nudge</b> in the plugin.</li>
 <li>Walk to the street: is your signal OK there? Each song is a few megabytes the first time.</li>
 </ul></article><article id="fpp"><div class="eyebrow">Show sources</div><h2>FPP plugin</h2><p>The plugin is a small Python service that starts with FPP. It only makes outbound HTTPS calls.</p>
 <ul>
 <li><b>Timing:</b> it listens for FPP's own MultiSync media packets (multicast 239.70.80.80, port 32320). Without MultiSync it reads <code>/api/fppd/status</code> four times a second; if FPP only reports whole seconds it polls faster and times the moment each second ticks over.</li>
-<li><b>Clock:</b> it measures its offset to the Hepta Sync clock every 30 seconds (best of six round trips).</li>
+<li><b>Clock:</b> it measures its offset to the Hepta Show Sync clock every 30 seconds (best of six round trips).</li>
 <li><b>Songs:</b> songs in the current and next scheduled playlists upload once, checked by SHA-256, and re-upload when the file changes. Up to 95 MB per song. Tracks longer than 7 minutes (ride-throughs, DJ mixes) stream to phones instead of downloading whole, so they're a little less tight (typically within 30–50 ms).</li>
 <li><b>Show info:</b> playlist, up next and the next scheduled start time from FPP's scheduler.</li>
 </ul>
-<p>The plugin page (Content Setup › Hepta Sync) has Status, Connection, Show page, Songs and Log tabs, in the same look as Smart Home Tools.</p>
+<p>The plugin page (Content Setup › Hepta Show Sync) has Status, Connection, Show page, Songs and Log tabs, in the same look as Smart Home Tools.</p>
 <p>Files on FPP: settings <code>media/config/plugin.fpp-plugin-hepta-sync.json</code>, log <code>media/logs/hepta-sync.log</code>.</p></article><article id="timing"><div class="eyebrow">Show sources</div><h2>Timing nudge</h2><p>If <b>every</b> phone is ahead of or behind the lights by the same amount, it's the show side: raise <b>Timing nudge</b> (ms) in the plugin to make phones play later, lower it to make them earlier. If only some phones are off, it's those phones' speakers: they should use the car/Bluetooth setting on the player.</p></article><article id="other"><div class="eyebrow">Show sources</div><h2>Other players</h2><p>xSchedule, Light-O-Rama, timecode (MTC/LTC) and a cloud player for drone and fireworks shows are in development. See <a href="/xlights/sync/downloads/">Downloads</a>.</p></article><article id="player"><div class="eyebrow">Your audience</div><h2>The listener player</h2><p>Visitors tap <b>Listen on this phone</b>. The player syncs its clock, loads the song and starts at the right spot. It shows now playing, up next, your message and links, tonight's playlist and show times, and keeps the screen awake while listening (iPhones pause web audio when the screen locks).</p></article><article id="delay"><div class="eyebrow">Your audience</div><h2>Car & Bluetooth delay</h2><p>Bluetooth speakers and car stereos add their own delay. Visitors pick <b>Bluetooth</b> (+180 ms) or <b>Car stereo</b> (+250 ms), then fine-tune with the slider until the music matches the lights. The phone remembers it next time.</p></article><article id="qr"><div class="eyebrow">Your audience</div><h2>QR codes & yard signs</h2><p>Point your QR code at your show page's short link (ours is <code>sevans.io/lights</code>). Use a short link you control, so you can move the page without reprinting signs. Print large: a 6-inch code scans from about 20 feet.</p></article><article id="embed"><div class="eyebrow">Your audience</div><h2>Player on your own website</h2><p>Add two lines anywhere on your page:</p>
 <pre><code>&lt;script src="https://sevans.io/xlights/sdk/hepta-sync.js"&gt;&lt;/script&gt;
 &lt;hepta-sync-player show="your-show"&gt;&lt;/hepta-sync-player&gt;</code></pre>
@@ -73,13 +74,13 @@
 hs.addEventListener("show", e =&gt; render(e.detail));     // name, playlist, upNext, showTimes, listeners
 hs.addEventListener("state", e =&gt; status(e.detail));    // mode, errorMs, delayMs
 button.onclick = () =&gt; hs.start();                       // must run from a tap
-hs.setDelay(180);                                        // ms, for car/Bluetooth</code></pre></article><article id="stats"><div class="eyebrow">Your audience</div><h2>Dashboard & statistics</h2><p>The <a href="/xlights/dashboard/">show dashboard</a> (sign in with your show key) has:</p>
+hs.setDelay(180);                                        // ms, for car/Bluetooth</code></pre></article><article id="stats"><div class="eyebrow">Your audience</div><h2>Dashboard & statistics</h2><p>The <a href="/xlights/dashboard/">show dashboard</a> (open it from your shows at <a href="https://my.sevans.io/#/showsync">my.sevans.io</a>, or sign in with your show code and key) has:</p>
 <ul><li><b>Display</b>: photo, live listeners, connection, car &amp; Bluetooth settings, location and coverage radius, public/private, and a 4-character display code visitors can type at <a href="/xlights/listen/">sevans.io/xlights/listen</a>.</li>
 <li><b>Track info</b>: the title, artist and album art listeners see, with matches from the MusicBrainz music database filling in what your files are missing.</li>
 <li><b>Devices</b>: the show player's version, timing, clock and last report.</li>
 <li><b>Viewer stats</b>: listens (counted once a phone has heard 60 seconds), listening time, songs played, busiest hours and device types, with CSV export.</li>
 <li><b>Usage &amp; limits</b>, <b>Yard signs</b> and <b>Settings</b> (light or dark).</li></ul>
-<p>Phones are counted by a random code stored on the phone, never by name or location.</p></article><article id="api"><div class="eyebrow">Reference</div><h2>API</h2><p>All paths are under your Hepta Sync server (here <code>https://sevans.io/xlights</code>). Owner calls send <code>Authorization: Bearer &lt;show key&gt;</code>.</p>
+<p>Phones are counted by a random code stored on the phone, never by name or location.</p></article><article id="api"><div class="eyebrow">Reference</div><h2>API</h2><p>All paths are under your Hepta Show Sync server (here <code>https://sevans.io/xlights</code>). Owner calls send <code>Authorization: Bearer &lt;show key&gt;</code>.</p>
 <table class="api"><thead><tr><th>Call</th><th>What</th></tr></thead><tbody>
 <tr><td><code>GET /api/time</code></td><td>The show clock: <code>{"t": ms}</code></td></tr>
 <tr><td><code>GET /api/show/&lt;show&gt;</code></td><td>Name, timeline, playlist, up next, show times, listeners</td></tr>
@@ -91,7 +92,7 @@ hs.setDelay(180);                                        // ms, for car/Bluetoot
 <tr><td><code>GET /api/show/&lt;show&gt;/media</code> 🔑</td><td>Uploaded songs</td></tr>
 <tr><td><code>GET /api/show/&lt;show&gt;/stats</code> 🔑</td><td>Listeners now, peaks, phones per night</td></tr>
 </tbody></table></article><article id="trouble"><div class="eyebrow">Reference</div><h2>Troubleshooting</h2><dl class="tr">
-<dt>Plugin says "Not running"</dt><dd>Click Start / restart Hepta Sync, or restart FPPD. Check the log at the bottom of the plugin page.</dd>
+<dt>Plugin says "Not running"</dt><dd>Click Start / restart Hepta Show Sync, or restart FPPD. Check the log at the bottom of the plugin page.</dd>
 <dt>Cloud: unreachable</dt><dd>FPP can't reach the internet or the server address is wrong. Check FPP's network settings and DNS.</dd>
 <dt>"This song isn't available to stream"</dt><dd>The song hasn't uploaded yet, or is over 95 MB. Check the dashboard's Songs list; export big files as 192 kbps MP3.</dd>
 <dt>Phones play nothing between songs</dt><dd>That's expected: phones follow FPP exactly, including gaps and lights-only sequences.</dd>
@@ -103,12 +104,12 @@ hs.setDelay(180);                                        // ms, for car/Bluetoot
 </main>
 <footer class="hs"><div class="wrap">
   <div class="cols">
-    <div><b style="color:var(--text)">Hepta Sync</b><p style="margin:8px 0 0;max-width:34ch">Your show's soundtrack on the phones your audience already has, locked to the lights.</p></div>
+    <div><b style="color:var(--text)">Hepta Show Sync</b><p style="margin:8px 0 0;max-width:34ch">Your show's soundtrack on the phones your audience already has, locked to the lights.</p></div>
     <div><h4>Product</h4><ul><li><a href="/xlights/sync/how-it-works/">How it works</a></li><li><a href="/xlights/sync/hear-the-sync/">Hear the sync</a></li><li><a href="/xlights/sync/pricing/">Pricing</a></li></ul></div>
-    <div><h4>Resources</h4><ul><li><a href="/xlights/sync/docs/">Docs</a></li><li><a href="/xlights/sync/downloads/">Downloads</a></li><li><a href="/xlights/dashboard/">Show dashboard</a></li></ul></div>
+    <div><h4>Resources</h4><ul><li><a href="/xlights/sync/docs/">Docs</a></li><li><a href="/xlights/sync/downloads/">Downloads</a></li><li><a href="https://my.sevans.io/#/showsync">Your shows (my.sevans.io)</a></li><li><a href="/xlights/dashboard/">Show dashboard</a></li></ul></div>
     <div><h4>See it live</h4><ul><li><a href="/xlights/">Blossom Time Show</a></li><li><a href="https://sevans.io/">Sevans Technology</a></li><li><a href="https://sevans.io/privacy">Privacy</a></li></ul></div>
   </div>
-  <div class="legal">© 2026 Sevans Technology. Hepta Sync is a Sevans Technology product.</div>
+  <div class="legal">© 2026 Sevans Technology. Hepta Show Sync is a Sevans Technology product.</div>
 </div></footer>
 
 </body>

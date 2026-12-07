@@ -1,6 +1,6 @@
 # xlights-show
 
-The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sync** built in: visitors tap
+The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Show Sync** built in: visitors tap
 *Listen on this phone* and hear the show's music in step with the lights, in the browser, no app.
 
 | Address | What |
@@ -8,12 +8,12 @@ The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sy
 | `/xlights/` | The show page (yard sign: `sevans.io/lights` → here; old `/xlights/show/` links redirect) |
 | `/xlights/dashboard/` | Show dashboard (sign in with the show key) |
 | `/xlights/listen/` | Find a show: 4-character display code or shows near me |
-| `/xlights/sync/` | Hepta Sync product pages: how it works, hear the sync (two-phone demo), pricing, docs, downloads |
-| `/xlights/api/*` | Hepta Sync API (`src/hepta-sync.js`): clock, live timeline, songs, stats |
+| `/xlights/sync/` | Hepta Show Sync product pages: how it works, hear the sync (two-phone demo), pricing, docs, downloads |
+| `/xlights/api/*` | Hepta Show Sync API (`src/hepta-sync.js`): clock, live timeline, songs, stats |
 | `/xlights/sdk/hepta-sync.js` | The player (`<hepta-sync-player show="blossom-time">`) and `HeptaSync` engine |
 | `/xlights/show/api/*` | Show info from `fpp/sevans-show-sync.sh` (schedule, playlist) |
 
-## Hepta Sync
+## Hepta Show Sync
 
 - **How it syncs:** every Cloudflare edge shares one clock. The FPP plugin and each phone measure their offset to it
   (`/xlights/api/time`). The plugin reports "at clock time T the song was at P"; phones play `P + (now − T)`,
@@ -29,7 +29,7 @@ The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sy
 ### FPP plugin
 Lives in its own repo, **sevanstechnology/fpp-plugin-hepta-sync**, so FPP's Plugin Manager can install and update it:
 paste `https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json` into
-Content Setup › Plugin Manager, install, then paste the show key in Content Setup › Hepta Sync.
+Content Setup › Plugin Manager, install, then paste the show key in Content Setup › Hepta Show Sync.
 The zip at `/xlights/sync/downloads/` is a copy for FPPs without the Plugin Manager: refresh it with
 `git -C ../fpp-plugin-hepta-sync archive --format=zip --prefix=fpp-plugin-hepta-sync/ -o $PWD/public/xlights/sync/downloads/fpp-plugin-hepta-sync.zip HEAD`.
 
@@ -59,7 +59,7 @@ Everything lives in the `show-config` block near the top of `public/xlights/inde
 ```
 
 - `schedule`: each block of the night, 24-hour Pacific times. `"music": false` marks a lights-only block. The top of the page shows whether the show is on, lights only, or off, and when the next show starts.
-- `listen.show`: the Hepta Sync show code.
+- `listen.show`: the Hepta Show Sync show code.
 - `listen.fm`: an FM frequency such as `"88.3"` if you also broadcast on a radio transmitter.
 
 ## How it is hosted
@@ -99,3 +99,12 @@ Schedule names come from your FPP playlist names, and a playlist with no audio s
 Song titles and artists come from the MP3 tags (else the file name).
 
 Copyright Sevans Technology. Songs belong to their artists and labels.
+
+
+## Many shows
+
+Hepta Show Sync runs any number of shows. Blossom Time (`SYNC_SHOW`) keeps its key in `UPDATE_KEY_SHA256`; every other
+show is created by Sevans Account (my.sevans.io, repo sevanstechnology/sevans-io) through `/xlights/api/internal/*` and
+keeps the SHA-256 of its own key, its plan and its limits in its Durable Object. Each show's listener page is
+`/xlights/sync/play/?show=<show code>`; display codes and "Find shows near me" search every show (registry in SHOW_KV,
+`sync-reg:*`). This Worker has no public route (`workers_dev` is off): sevans.io's Worker is the only way in.
