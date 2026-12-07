@@ -1,0 +1,14 @@
+{
+  "repoName": "fpp-plugin-hepta-sync",
+  "name": "Hepta Sync",
+  "author": "Sevans Technology",
+  "description": "Plays your show's soundtrack on every phone in the audience, in sync with the lights. Uploads your audio, publishes the playlist and next show time, and only makes outbound connections.",
+  "homeURL": "https://sevans.io/xlights/sync/",
+  "srcURL": "https://github.com/sevanstechnology/xlights-show.git",
+  "bugURL": "https://github.com/sevanstechnology/xlights-show/issues",
+  "allowUpdates": 1,
+  "versions": [
+    { "minFPPVersion": "6.0", "maxFPPVersion": "9.99", "branch": "main", "sha": "", "dependencies": { "plugins": [], "packages": [], "scripts": [] } },
+    { "minFPPVersion": "10.0", "maxFPPVersion": "0", "branch": "main", "sha": "", "dependencies": { "plugins": [], "packages": [], "scripts": [] } }
+  ]
+}

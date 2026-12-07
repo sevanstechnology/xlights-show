@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D17">
+<title>Hear the sync – Hepta Sync</title>
+<meta name="description" content="Play the demo on two devices and hear them lock together, then hear what off sounds like.">
+<meta property="og:title" content="Hear the sync – Hepta Sync">
+<meta property="og:description" content="Play the demo on two devices and hear them lock together, then hear what off sounds like.">
+<link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/xlights/sync/sync.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hs"><div class="wrap"><nav aria-label="Hepta Sync">
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync <small>by Sevans Technology</small></a>
+  <a class="l" href="/xlights/sync/how-it-works/">How it works</a><a class="l" href="/xlights/sync/hear-the-sync/" aria-current=page>Hear the sync</a><a class="l" href="/xlights/sync/pricing/">Pricing</a><a class="l" href="/xlights/sync/docs/">Docs</a><a class="l" href="/xlights/sync/downloads/">Downloads</a>
+  <a class="btn s sm" href="/xlights/dashboard/">Dashboard</a>
+  <button class="menu" type="button" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))">Menu</button>
+</nav></div></header>
+<main id="main">
+
+<style>
+  .demo{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+  .stepsx{display:grid;gap:14px}
+  .stepsx .card{display:grid;grid-template-columns:44px 1fr;gap:14px}
+  .k{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700}
+  .qr{display:flex;gap:16px;align-items:center;margin-top:10px}
+  .qr img{width:110px;height:110px;background:#fff;border-radius:10px;padding:6px}
+  .switch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .switch button{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--text);border-radius:14px;padding:14px 8px;font:600 .95rem var(--head);cursor:pointer;min-height:64px}
+  .switch button small{display:block;color:var(--muted);font-weight:500;font-size:.78rem}
+  .switch button[aria-pressed=true]{border-color:var(--accent);background:rgba(124,92,255,.18)}
+  .beats{display:grid;gap:10px;margin-top:16px}
+  .lane{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center;font-size:.8rem;color:var(--muted)}
+  .lane .track{position:relative;height:26px;border-radius:8px;background:var(--panel2);overflow:hidden}
+  .lane .track i{position:absolute;top:4px;bottom:4px;width:4px;border-radius:2px;background:var(--accent2)}
+  .lane.me .track i{background:var(--gold);transition:transform .25s}
+  .big{width:100%;margin-top:10px}
+  .st{margin-top:12px;font-size:.9rem;color:var(--muted);min-height:1.5em}
+  @media (max-width:900px){.demo{grid-template-columns:1fr}}
+</style>
+<section class="page-hero"><div class="wrap">
+  <div class="eyebrow">Hear the sync</div>
+  <h1>Two phones. One beat.</h1>
+  <p class="intro">Play the demo on two devices, side by side, on their speakers (not headphones) at about half volume. They'll play as one. Then put this device slightly off and hear the difference.</p>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap demo">
+  <div class="stepsx">
+    <div class="card"><div class="k">1</div><div><h3>This device</h3><p>Tap <b>Start listening</b>. A drum loop starts, already in step with everyone else playing the demo.</p>
+      <button class="btn p big" id="go" type="button">Start listening</button><div class="st" id="st" role="status"></div></div></div>
+    <div class="card"><div class="k">2</div><div><h3>A second device</h3><p>Scan the code, or open <b>sevans.io/xlights/sync/hear-the-sync</b>, and tap Start listening there too.</p>
+      <div class="qr"><img src="/xlights/sync/hear-the-sync/qr.svg" alt="QR code for this demo page"><p class="muted" style="font-size:.9rem">Phone, tablet or laptop. Any mix works, on any network.</p></div></div></div>
+    <div class="card"><div class="k">3</div><div><h3>Flip the switch</h3><p>This moves only <b>this</b> device. The other one stays locked to the show clock.</p>
+      <div class="switch" role="group" aria-label="How far off this device plays">
+        <button type="button" data-ms="0" aria-pressed="true">In sync<small>0 ms</small></button>
+        <button type="button" data-ms="80" aria-pressed="false">Slightly off<small>+80 ms</small></button>
+        <button type="button" data-ms="250" aria-pressed="false">Way off<small>+250 ms</small></button>
+      </div></div></div>
+  </div>
+  <div class="card">
+    <h3>The same hits, two speakers</h3>
+    <p>Each mark is a drum hit. Locked, they land together and sound like one bigger speaker. At 80 ms you hear a flam: every hit doubles. At 250 ms it's an echo, the way a live stream sounds next to the lights.</p>
+    <div class="beats" aria-hidden="true">
+      <div class="lane"><span>Other device</span><div class="track" id="laneA"></div></div>
+      <div class="lane me"><span>This device</span><div class="track" id="laneB"></div></div>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin-top:14px">There's no limit on devices: put the link on a screen and let a whole room join.</p>
+  </div>
+</div></section>
+
+<section class="paper"><div class="wrap">
+  <h2>What you're hearing</h2>
+  <div class="cards" style="margin-top:24px">
+    <div class="card"><h3>One timeline</h3><p>The loop has been playing on the Hepta Sync clock since New Year's Day. Every device joins it at the same point, wherever and whenever it opens the page.</p></div>
+    <div class="card"><h3>Any network</h3><p>Wi-Fi and cellular devices line up the same, because each one measures its own clock offset and keeps correcting.</p></div>
+    <div class="card"><h3>No app</h3><p>It's the same player your show's visitors get, in the browser. Car and Bluetooth delay settings live on the show page.</p></div>
+  </div>
+  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn p" href="/xlights/sync/how-it-works/">How it works</a><a class="btn s" href="/xlights/sync/pricing/">Pricing</a></p>
+</div></section>
+
+</main>
+<footer class="hs"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:var(--text)">Hepta Sync</b><p style="margin:8px 0 0;max-width:34ch">Your show's soundtrack on the phones your audience already has, locked to the lights.</p></div>
+    <div><h4>Product</h4><ul><li><a href="/xlights/sync/how-it-works/">How it works</a></li><li><a href="/xlights/sync/hear-the-sync/">Hear the sync</a></li><li><a href="/xlights/sync/pricing/">Pricing</a></li></ul></div>
+    <div><h4>Resources</h4><ul><li><a href="/xlights/sync/docs/">Docs</a></li><li><a href="/xlights/sync/downloads/">Downloads</a></li><li><a href="/xlights/dashboard/">Show dashboard</a></li></ul></div>
+    <div><h4>See it live</h4><ul><li><a href="/xlights/">Blossom Time Show</a></li><li><a href="https://sevans.io/">Sevans Technology</a></li><li><a href="https://sevans.io/privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="legal">© 2026 Sevans Technology. Hepta Sync is a Sevans Technology product.</div>
+</div></footer>
+<script src="/xlights/sdk/hepta-sync.js"></script>
+<script>
+(() => {
+  const hs = new HeptaSync({ show: "demo", remember: false });
+  const $ = (id) => document.getElementById(id);
+  const go = $("go"), st = $("st");
+  let off = 0;
+  // drum-hit marks: a hit every half second; this device's lane shifts by its offset
+  const marks = (el) => { for (let i = 0; i < 9; i++) { const m = document.createElement("i"); m.style.left = (6 + i * 11) + "%"; el.appendChild(m); } };
+  marks($("laneA")); marks($("laneB"));
+  const paint = () => { const px = off / 500 * 11; $("laneB").querySelectorAll("i").forEach((m) => m.style.transform = `translateX(${px}vw)`); };
+  hs.addEventListener("state", (e) => {
+    const s = e.detail;
+    st.textContent = { syncing: "Syncing this device's clock…", loading: "Loading the beat…", playing: off ? `Playing ${off} ms late on purpose` : "Playing, locked to the show clock", off: "" }[s.mode] || "";
+  });
+  go.onclick = async () => {
+    if (hs.listening) { hs.stop(); go.textContent = "Start listening"; go.classList.add("p"); return; }
+    go.textContent = "Stop"; go.classList.remove("p");
+    await hs.start();
+  };
+  document.querySelectorAll(".switch button").forEach((b) => b.onclick = () => {
+    off = +b.dataset.ms;
+    document.querySelectorAll(".switch button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    hs.setDelay(-off); // a negative delay plays this device later than the show
+    paint();
+  });
+})();
+</script>
+</body>
+</html>

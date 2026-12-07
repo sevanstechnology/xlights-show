@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D17">
+<title>Pricing – Hepta Sync</title>
+<meta name="description" content="Free for your home display. Simple yearly plans for bigger shows and businesses.">
+<meta property="og:title" content="Pricing – Hepta Sync">
+<meta property="og:description" content="Free for your home display. Simple yearly plans for bigger shows and businesses.">
+<link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/xlights/sync/sync.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hs"><div class="wrap"><nav aria-label="Hepta Sync">
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync <small>by Sevans Technology</small></a>
+  <a class="l" href="/xlights/sync/how-it-works/">How it works</a><a class="l" href="/xlights/sync/hear-the-sync/">Hear the sync</a><a class="l" href="/xlights/sync/pricing/" aria-current=page>Pricing</a><a class="l" href="/xlights/sync/docs/">Docs</a><a class="l" href="/xlights/sync/downloads/">Downloads</a>
+  <a class="btn s sm" href="/xlights/dashboard/">Dashboard</a>
+  <button class="menu" type="button" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))">Menu</button>
+</nav></div></header>
+<main id="main">
+
+<style>
+  .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px}
+  .plan{border:1px solid var(--line);border-radius:22px;padding:24px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
+  .plan.hl{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 20px 60px -30px rgba(124,92,255,.6)}
+  .price{font-size:2.2rem;font-weight:700;line-height:1}
+  .price small{font-size:.9rem;color:var(--muted);font-weight:500}
+  .plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--muted);font-size:.93rem}
+  .plan li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--accent2);margin-right:10px;transform:rotate(45deg) translateY(-2px)}
+  .plan .btn{margin-top:auto}
+  .lim{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.88rem;padding:12px 0;border-block:1px solid var(--line)}
+  .lim dt{color:var(--muted)} .lim dd{margin:0;font-weight:600;text-align:right}
+  .addons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .faq{max-width:780px;margin-top:20px}
+  .faq details{border-bottom:1px solid var(--paper-line);padding:18px 0}
+  .faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  .faq summary::after{content:"+";color:var(--accent)} .faq details[open] summary::after{content:"\2212"}
+  .faq p{margin:10px 0 0;color:var(--paper-muted)}
+  .note{margin-top:18px;font-size:.88rem;color:var(--muted)}
+  @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}.addons{grid-template-columns:1fr}}
+  @media (max-width:600px){.plans{grid-template-columns:1fr}}
+</style>
+<section class="page-hero"><div class="wrap">
+  <div class="eyebrow">Pricing</div>
+  <h1>Free for your house. Simple when you grow.</h1>
+  <p class="intro">Billed yearly, because shows are seasonal. Every plan includes the FPP plugin, the listener player, car and Bluetooth delay and drift correction.</p>
+</div></section>
+<section style="padding-top:10px"><div class="wrap">
+  <div class="plans">
+    <div class="plan"><h3>Home</h3><div class="price">$0<small>/year</small></div>
+      <dl class="lim"><dt>Displays</dt><dd>1</dd><dt>Phones at once</dt><dd>15</dd><dt>Listens a year</dt><dd>500</dd></dl>
+      <ul><li>Listener page and QR code</li><li>Playlist and show times</li><li>Community help</li></ul>
+      <a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Sync%20Home">Get started</a></div>
+    <div class="plan hl"><h3>Home Plus</h3><div class="price">$29<small>/year</small></div>
+      <dl class="lim"><dt>Displays</dt><dd>2</dd><dt>Phones at once</dt><dd>75</dd><dt>Listens a year</dt><dd>5,000</dd></dl>
+      <ul><li>Player on your own website</li><li>Show dashboard and nightly stats</li><li>Your colors on the player</li></ul>
+      <a class="btn p" href="mailto:hello@sevans.io?subject=Hepta%20Sync%20Home%20Plus">Choose Home Plus</a></div>
+    <div class="plan"><h3>Business</h3><div class="price">$249<small>/year</small></div>
+      <dl class="lim"><dt>Locations</dt><dd>1</dd><dt>Phones at once</dt><dd>250</dd><dt>Listens a year</dt><dd>15,000</dd></dl>
+      <ul><li>Commercial use</li><li>Exportable audience reports</li><li>Priority email help</li></ul>
+      <a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Sync%20Business">Choose Business</a></div>
+    <div class="plan"><h3>Business Pro</h3><div class="price">$795<small>/year</small></div>
+      <dl class="lim"><dt>Locations</dt><dd>3</dd><dt>Phones at once</dt><dd>2,000</dd><dt>Listens a year</dt><dd>75,000</dd></dl>
+      <ul><li>Your logo, colors and domain</li><li>Calibration help on site</li><li>Phone support</li></ul>
+      <a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Sync%20Business%20Pro">Choose Business Pro</a></div>
+  </div>
+  <p class="note">Sign-up and online checkout are opening soon. Until then, email us and we'll set your show up by hand.</p>
+
+  <h2 style="margin-top:56px">Add-ons</h2>
+  <div class="addons">
+    <div class="card"><h3>Extra listens</h3><p>Business plans keep playing past their yearly listens: $20 for each extra 1,000, billed automatically.</p></div>
+    <div class="card"><h3>Yard signs</h3><p>Weatherproof signs with your QR code, printed by Sevans Technology. Ask for a quote; paid plans save 10%.</p></div>
+    <div class="card"><h3>Churches &amp; events</h3><p>Drive-in services, walk-throughs, fireworks and touring shows priced per event or season, with a Sevans tech on site if you want one. <a href="mailto:hello@sevans.io?subject=Hepta%20Sync%20event">Talk to us</a>.</p></div>
+  </div>
+</div></section>
+<section class="paper"><div class="wrap">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>What counts as a listen?</summary><p>One phone pressing Listen and hearing music, until it closes the page or drops off. Opening the page without pressing Listen doesn't count. Listens reset each billing year.</p></details>
+    <details><summary>What happens if my show gets more phones than my plan?</summary><p>Phones already listening keep playing. New phones see a "the show is full right now" message until someone leaves. Business plans can go over with extra listens instead.</p></details>
+    <details><summary>Home or Business?</summary><p>Home plans are for a display at your own home that you don't charge for. Shows at a business, a church campus, a paid event, or one you produce for a client are Business, or ask us about event pricing.</p></details>
+    <details><summary>Can I change plans mid-season?</summary><p>Yes. Upgrades apply straight away; we'll credit what's left of your old plan.</p></details>
+    <details><summary>What about music licensing?</summary><p>Playing music to the public can need performance licensing. Hepta Sync doesn't include it; show owners are responsible for the music they play. Ask us if you're unsure what applies.</p></details>
+  </div>
+</div></section>
+
+</main>
+<footer class="hs"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:var(--text)">Hepta Sync</b><p style="margin:8px 0 0;max-width:34ch">Your show's soundtrack on the phones your audience already has, locked to the lights.</p></div>
+    <div><h4>Product</h4><ul><li><a href="/xlights/sync/how-it-works/">How it works</a></li><li><a href="/xlights/sync/hear-the-sync/">Hear the sync</a></li><li><a href="/xlights/sync/pricing/">Pricing</a></li></ul></div>
+    <div><h4>Resources</h4><ul><li><a href="/xlights/sync/docs/">Docs</a></li><li><a href="/xlights/sync/downloads/">Downloads</a></li><li><a href="/xlights/dashboard/">Show dashboard</a></li></ul></div>
+    <div><h4>See it live</h4><ul><li><a href="/xlights/">Blossom Time Show</a></li><li><a href="https://sevans.io/">Sevans Technology</a></li><li><a href="https://sevans.io/privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="legal">© 2026 Sevans Technology. Hepta Sync is a Sevans Technology product.</div>
+</div></footer>
+
+</body>
+</html>

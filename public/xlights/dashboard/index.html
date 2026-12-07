@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0D17">
+<title>Show dashboard · Hepta Sync</title>
+<link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Space Grotesk";src:url(/assets/fonts/space-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(/assets/fonts/space-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(/assets/fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{--bg:#0B0D17;--nav:#0e1120;--panel:#141829;--panel2:#1b2035;--line:#242a40;--line2:#353d5a;--text:#E6E9F2;--muted:#A8B0C2;
+    --accent:#7C5CFF;--accent2:#9A82FF;--gold:#E9B949;--good:#3DDC97;--bad:#ff6b6b;--head:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--head);font-size:15px;line-height:1.5}
+  a{color:var(--accent2)}
+  .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+  aside{background:var(--nav);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;padding:4px 8px 14px;text-decoration:none;color:var(--text)}
+  .brand img{width:28px;height:28px}
+  .show{padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:8px}
+  .show i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .show i.on{background:var(--good)}
+  aside h4{margin:14px 10px 4px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  aside a.t{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+  aside a.t:hover{background:var(--panel);color:var(--text)}
+  aside a.t[aria-current=page]{background:var(--panel2);color:var(--text)}
+  aside a.t svg{width:18px;height:18px;flex:none}
+  aside .foot{margin-top:auto;display:grid;gap:6px}
+  main{padding:26px 28px 60px;max-width:1200px;width:100%}
+  h1{font-size:1.6rem;margin:0}
+  h2{font-size:1rem;margin:0 0 12px;font-weight:600}
+  .muted{color:var(--muted)}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid var(--line2);color:var(--muted)}
+  .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .pill.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+  .pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+  .pill.warn{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+  button,.btn{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--text);border-radius:10px;padding:8px 13px;font:600 .88rem var(--head);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:hover,.btn:hover{border-color:var(--accent2)}
+  input[type=password],input[type=text],input[type=search]{width:100%;background:#0e1120;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:10px 12px;font:500 .95rem var(--head)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi b{display:block;font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .kpi span{color:var(--muted);font-size:.82rem}
+  .kpi.hl{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:linear-gradient(180deg,rgba(124,92,255,.14),var(--panel))}
+  .g2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+  .g2e{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .stack{display:grid;gap:18px}
+  .np .title{font-size:1.3rem;font-weight:700;line-height:1.2}
+  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:12px 0 6px}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+  .bar.g i{background:var(--gold)}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:12px 0 0;font-size:.9rem}
+  dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:500;font-size:.78rem}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+  .ok{color:var(--good)} .no{color:var(--gold)}
+  .chart svg{width:100%;height:220px;display:block}
+  .legend{display:flex;gap:16px;font-size:.82rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .share{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center}
+  .share img{width:110px;height:110px;background:#fff;border-radius:10px;padding:6px}
+  .link{font-weight:700;font-size:1.1rem;word-break:break-all}
+  .login{max-width:440px;margin:10vh auto;display:grid;gap:14px}
+  .check{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.9rem}
+  .steps{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--muted)}
+  .steps b{color:var(--text)}
+  .err{color:var(--bad);font-size:.9rem}
+  .track{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .track .f{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+  .track form{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .chip{border-radius:999px;padding:6px 12px;font-size:.85rem}
+  .chip[aria-pressed=true]{border-color:var(--accent);background:rgba(124,92,255,.18)}
+  .src{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center}
+  .src .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:rgba(124,92,255,.16);color:var(--accent2)}
+  .meter{display:grid;gap:6px;margin-top:4px}
+  .meter .row{display:flex;justify-content:space-between;font-size:.9rem}
+  .menu{display:none}
+  [hidden]{display:none!important}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g2e{grid-template-columns:1fr}}
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:2px}
+    aside .brand{padding:4px 8px;margin-right:auto}
+    aside h4,.show,aside .foot{display:none}
+    aside a.t{padding:6px 9px;font-size:.85rem}
+    aside a.t svg{display:none}
+    main{padding:18px 16px 50px}
+    .track form{grid-template-columns:1fr}
+    .share{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<form class="card login" id="login" hidden>
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync</a>
+  <h1>Show dashboard</h1>
+  <p class="muted" style="margin:0">Enter your show key: the same key that's in the Hepta Sync plugin on FPP.</p>
+  <input type="password" id="key" placeholder="Show key" autocomplete="current-password" aria-label="Show key">
+  <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+  <button class="p" type="submit">Open dashboard</button>
+  <div class="err" id="loginErr" role="alert"></div>
+</form>
+
+<div class="app" id="app" hidden>
+  <aside aria-label="Dashboard">
+    <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync</a>
+    <div class="show"><i id="dot"></i><span id="sideName">Light show</span></div>
+    <h4>Show</h4>
+    <a class="t" href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+    <a class="t" href="#tracks" data-tab="tracks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Tracks</a>
+    <a class="t" href="#player" data-tab="player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Player</a>
+    <a class="t" href="#viewers" data-tab="viewers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Viewers</a>
+    <h4>Account</h4>
+    <a class="t" href="#usage" data-tab="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Usage &amp; limits</a>
+    <div class="foot">
+      <a class="t" href="/xlights/" target="_blank">Show page ↗</a>
+      <a class="t" href="/xlights/sync/docs/" target="_blank">Docs ↗</a>
+      <button id="out" type="button">Sign out</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section data-view="overview">
+      <div class="head"><div><h1 id="name">Light show</h1><div class="muted" id="sub">Live from FPP through Hepta Sync</div></div><span class="pill" id="src">Checking…</span></div>
+      <div class="kpis">
+        <div class="kpi hl"><b id="kNow">0</b><span>Listening now</span></div>
+        <div class="kpi"><b id="kTonight">0</b><span>Phones tonight</span></div>
+        <div class="kpi"><b id="kSeason">0</b><span>Phones this season</span></div>
+        <div class="kpi"><b id="kPeak">0</b><span>Biggest crowd</span></div>
+      </div>
+      <div class="g2">
+        <div class="card np">
+          <h2>Now playing</h2>
+          <div class="title" id="npTitle">—</div>
+          <div class="muted" id="npArtist"></div>
+          <div class="bar"><i id="npBar"></i></div>
+          <div class="times"><span id="npEl">0:00</span><span id="npDu">0:00</span></div>
+          <dl>
+            <dt>Up next</dt><dd id="npNext">—</dd>
+            <dt>Next show</dt><dd id="npShow">—</dd>
+            <dt>Last word from FPP</dt><dd id="npSeen">—</dd>
+          </dl>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h2>Share the show</h2>
+            <div class="share">
+              <img src="/xlights/qr.svg" alt="QR code for sevans.io/lights">
+              <div>
+                <div class="link">sevans.io/lights</div>
+                <p class="muted" style="margin:6px 0 12px;font-size:.9rem">Your yard sign's address. Opens the show page with the Listen button.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copy" type="button">Copy link</button><a class="btn" href="/xlights/sign.html" target="_blank">Print sign</a></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Player</h2>
+            <div class="src"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <div><b id="oSrc">FPP</b><div class="muted" id="oSrcSub" style="font-size:.85rem">—</div></div><a class="btn" href="#player">Details</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACKS -->
+    <section data-view="tracks" hidden>
+      <div class="head"><div><h1>Tracks</h1><div class="muted">The title and artist listeners see for each song. Your edits win over the file's own tags.</div></div></div>
+      <div class="card">
+        <div class="chips" role="group" aria-label="Filter tracks">
+          <button class="chip" data-f="all" aria-pressed="true">All <span id="cAll"></span></button>
+          <button class="chip" data-f="missing" aria-pressed="false">Missing info <span id="cMissing"></span></button>
+          <button class="chip" data-f="edited" aria-pressed="false">Edited by you <span id="cEdited"></span></button>
+          <button class="chip" data-f="notup" aria-pressed="false">Not uploaded <span id="cNotup"></span></button>
+        </div>
+        <input type="search" id="tq" placeholder="Search songs" aria-label="Search songs" style="margin-bottom:6px">
+        <div id="tracks"></div>
+        <p class="muted" id="tEmpty" hidden>FPP hasn't sent a playlist or uploaded songs yet.</p>
+      </div>
+    </section>
+
+    <!-- PLAYER -->
+    <section data-view="player" hidden>
+      <div class="head"><div><h1>Player</h1><div class="muted">The show player your audience follows.</div></div><span class="pill" id="pPill">—</span></div>
+      <div class="g2e">
+        <div class="card">
+          <div class="src"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+            <div><b id="pName">FPP</b><div class="muted" style="font-size:.85rem">Local player · feeds the audience</div></div><span class="pill" id="pState">—</span></div>
+          <dl>
+            <dt>FPP version</dt><dd id="pFpp">—</dd>
+            <dt>Hardware</dt><dd id="pHw">—</dd>
+            <dt>Plugin</dt><dd id="pPlugin">—</dd>
+            <dt>Timing from</dt><dd id="pTiming">—</dd>
+            <dt>Timing nudge</dt><dd id="pOffset">—</dd>
+            <dt>Clock accuracy</dt><dd id="pClock">—</dd>
+            <dt>Last report</dt><dd id="pSeen">—</dd>
+            <dt>Song position</dt><dd id="pPos">—</dd>
+          </dl>
+        </div>
+        <div class="card">
+          <h2>If phones aren't hearing music</h2>
+          <ol class="steps">
+            <li>FPP: <b>Content Setup › Hepta Sync</b> shows <b>Cloud: ok</b>, and this page says <b>Connected</b>.</li>
+            <li>The song shows <b>✓ Uploaded</b> under Tracks. If not, use <b>Upload every song</b> in the plugin.</li>
+            <li>Visitors tapped <b>Listen</b> and turned the volume up; iPhones need the page left open.</li>
+            <li>Every phone ahead of or behind the lights? Change <b>Timing nudge</b> in the plugin.</li>
+            <li>Tighter timing: turn on <b>MultiSync</b> in FPP (Status/Control › MultiSync, Multicast).</li>
+          </ol>
+          <p class="muted" style="font-size:.85rem;margin:14px 0 0">FPP only connects out to Hepta Sync. It's never reachable from the internet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEWERS -->
+    <section data-view="viewers" hidden>
+      <div class="head"><div><h1>Viewers</h1><div class="muted">Who's listening to your show. Phones are counted by a random code on the phone, never by name or location.</div></div></div>
+      <div class="kpis">
+        <div class="kpi"><b id="vSessions">0</b><span>Listens</span></div>
+        <div class="kpi"><b id="vHours">0</b><span>Hours listened</span></div>
+        <div class="kpi"><b id="vAvg">0</b><span>Average listen (min)</span></div>
+        <div class="kpi"><b id="vSongs">0</b><span>Songs played</span></div>
+      </div>
+      <div class="card chart" style="margin-bottom:18px">
+        <h2>Audience by night</h2>
+        <div id="chart"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Phones that listened</span><span><i style="background:var(--gold)"></i>Most at once</span></div>
+      </div>
+      <div class="card">
+        <h2>Night by night</h2>
+        <table><thead><tr><th>Night</th><th class="n">Phones</th><th class="n">Listens</th><th class="n">Most at once</th><th class="n">Songs</th></tr></thead><tbody id="nights"></tbody></table>
+        <div style="margin-top:12px"><button id="csv" type="button">Download as CSV</button></div>
+      </div>
+    </section>
+
+    <!-- USAGE -->
+    <section data-view="usage" hidden>
+      <div class="head"><div><h1>Usage &amp; limits</h1><div class="muted">Your show runs on Sevans Technology's own Hepta Sync, with no plan limits beyond phones at once.</div></div></div>
+      <div class="g2e">
+        <div class="card">
+          <h2>Phones at once</h2>
+          <div class="meter"><div class="row"><span><b id="uNow">0</b> listening now</span><span class="muted">of <span id="uMax">2,000</span></span></div><div class="bar"><i id="uBar"></i></div>
+          <div class="row"><span class="muted">Biggest crowd</span><span id="uPeak">0</span></div><div class="bar g"><i id="uPeakBar"></i></div></div>
+          <p class="muted" style="font-size:.85rem;margin:12px 0 0">When the show is full, new phones see "the show is full right now". Phones already listening are never cut off.</p>
+        </div>
+        <div class="card">
+          <h2>This season</h2>
+          <dl style="margin-top:0">
+            <dt>Listens</dt><dd id="uSessions">0</dd>
+            <dt>Phones</dt><dd id="uUniq">0</dd>
+            <dt>Hours listened</dt><dd id="uHours">0</dd>
+            <dt>Songs uploaded</dt><dd id="uFiles">0</dd>
+            <dt>Storage used</dt><dd id="uStore">0 MB</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const API = "/xlights/api/show/blossom-time";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (ms) => { ms = Math.max(0, ms || 0); const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const n = (x) => Number(x || 0).toLocaleString();
+  const ago = (t) => { if (!t) return "never"; const s = Math.round((Date.now() - t) / 1000); return s < 5 ? "just now" : s < 90 ? s + " seconds ago" : s < 5400 ? Math.round(s / 60) + " minutes ago" : new Date(t).toLocaleString(); };
+  const store = { get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ""; } catch (e) { return ""; } },
+    set(k, v, keep) { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
+  let key = store.get("hepta-sync-owner-key"), show = null, stats = null, files = null, overrides = {}, offset = 0, filter = "all";
+  const authed = (path, opt = {}) => fetch(API + path, { ...opt, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, cache: "no-store" });
+
+  // ---- sign in ----
+  $("login").onsubmit = async (e) => {
+    e.preventDefault();
+    key = $("key").value.trim();
+    const r = await authed("/stats").catch(() => null);
+    if (!r || !r.ok) { $("loginErr").textContent = r && r.status === 401 ? "That key didn't work." : "Couldn't reach Hepta Sync."; return; }
+    store.set("hepta-sync-owner-key", key, $("remember").checked);
+    start();
+  };
+  $("out").onclick = () => { store.del("hepta-sync-owner-key"); location.hash = ""; location.reload(); };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText("https://sevans.io/lights"); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy link", 1500); } catch (e) {} };
+
+  // ---- tabs ----
+  function tab() {
+    const t = (location.hash || "#overview").slice(1);
+    const v = document.querySelector(`[data-view="${t}"]`) ? t : "overview";
+    document.querySelectorAll("[data-view]").forEach((s) => s.hidden = s.dataset.view !== v);
+    document.querySelectorAll("[data-tab]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === v) || a.setAttribute("aria-current", a.dataset.tab === v ? "page" : "false"));
+  }
+  window.addEventListener("hashchange", tab);
+
+  async function start() {
+    $("login").hidden = true; $("app").hidden = false;
+    tab();
+    await Promise.all([loadShow(), loadStats(), loadFiles(), loadTracks()]);
+    setInterval(loadShow, 5000);
+    setInterval(loadStats, 20000);
+    setInterval(loadFiles, 120000);
+    setInterval(tick, 250);
+  }
+
+  // ---- live show ----
+  async function loadShow() {
+    const t0 = Date.now();
+    const r = await fetch(API, { cache: "no-store" }).catch(() => null);
+    if (!r || !r.ok) return;
+    show = await r.json();
+    offset = show.t - (t0 + Date.now()) / 2;
+    $("name").textContent = $("sideName").textContent = show.name;
+    $("kNow").textContent = $("uNow").textContent = n(show.listeners);
+    const on = show.sourceOnline;
+    $("dot").className = on ? "on" : "";
+    for (const id of ["src", "pPill"]) { $(id).className = "pill " + (on ? "good" : "bad"); $(id).textContent = on ? "FPP connected" : "FPP offline"; }
+    $("pState").className = "pill " + (on ? "good" : "bad"); $("pState").textContent = on ? "Connected" : "Offline";
+    const tl = show.timeline || {};
+    $("npSeen").textContent = $("pSeen").textContent = ago(tl.updated);
+    const playing = tl.status === "playing" && tl.file;
+    $("npTitle").textContent = playing ? (tl.title || tl.file) : tl.status === "paused" ? "Paused" : "Nothing playing";
+    $("npArtist").textContent = playing ? (tl.artist || "") : "";
+    $("npDu").textContent = fmt((tl.duration || 0) * 1000);
+    $("npNext").textContent = show.upNext ? (show.upNext.title || show.upNext.file) : "—";
+    $("npShow").textContent = show.nextShow && show.nextShow.start ? new Date(show.nextShow.start).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : (show.showTimes || [])[0] || "—";
+    usage();
+  }
+  function tick() {
+    const tl = show && show.timeline;
+    if (!tl || tl.status !== "playing") { $("npBar").style.width = "0"; $("npEl").textContent = "0:00"; $("pPos").textContent = "—"; return; }
+    const pos = tl.posMs + (Date.now() + offset - tl.atMs), d = (tl.duration || 0) * 1000;
+    $("npBar").style.width = d ? Math.min(100, pos / d * 100) + "%" : "0";
+    $("npEl").textContent = fmt(Math.min(pos, d || pos));
+    $("pPos").textContent = fmt(pos) + " into " + (tl.title || tl.file);
+  }
+
+  // ---- stats, player, viewers ----
+  const night = () => new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+  async function loadStats() {
+    const r = await authed("/stats").catch(() => null);
+    if (!r) return;
+    if (r.status === 401) { store.del("hepta-sync-owner-key"); location.reload(); return; }
+    stats = await r.json();
+    const s = stats, nights = s.nights || {}, t = nights[night()] || {};
+    $("kTonight").textContent = n(t.devices);
+    $("kSeason").textContent = $("uUniq").textContent = n(s.uniques);
+    $("kPeak").textContent = n(s.peak);
+    const hrs = (s.listenMs || 0) / 3600e3, hr = hrs < 10 ? hrs.toFixed(1) : Math.round(hrs);
+    $("vSessions").textContent = $("uSessions").textContent = n(s.sessions);
+    $("vHours").textContent = $("uHours").textContent = hr;
+    $("vAvg").textContent = s.sessions ? ((s.listenMs || 0) / 60000 / s.sessions).toFixed(1) : "0";
+    $("vSongs").textContent = n(s.songs);
+    // player
+    const src = s.source || {};
+    $("pName").textContent = src.host ? `FPP (${src.host})` : "FPP";
+    $("oSrc").textContent = src.host ? `FPP · ${src.host}` : "FPP";
+    $("oSrcSub").textContent = [src.fpp && "FPP " + src.fpp, src.platform, src.timing].filter(Boolean).join(" · ") || "Waiting for the plugin to report";
+    $("pFpp").textContent = src.fpp || "—";
+    $("pHw").textContent = src.platform || "—";
+    $("pPlugin").textContent = src.plugin ? "Hepta Sync " + src.plugin : "—";
+    $("pTiming").textContent = src.timing ? src.timing + (src.resolution === "1s" ? " (whole-second status, timed to the tick)" : "") : "—";
+    $("pOffset").textContent = src.timing ? (src.offsetMs > 0 ? "+" : "") + (src.offsetMs || 0) + " ms" : "—";
+    $("pClock").textContent = src.clockRttMs ? "±" + Math.max(1, Math.round(src.clockRttMs / 2)) + " ms" : "—";
+    // chart + table
+    chart(nights);
+    const rows = Object.keys(nights).sort().reverse();
+    $("nights").innerHTML = rows.map((d) => { const x = nights[d]; return `<tr><td>${new Date(d + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}</td><td class="n">${n(x.devices)}</td><td class="n">${n(x.sessions)}</td><td class="n">${n(x.peak)}</td><td class="n">${n(x.songs)}</td></tr>`; }).join("") || '<tr><td colspan="5" class="muted">No listeners yet.</td></tr>';
+    usage();
+  }
+  $("csv").onclick = () => {
+    const nights = (stats && stats.nights) || {};
+    const lines = ["night,phones,listens,most_at_once,songs", ...Object.keys(nights).sort().map((d) => { const x = nights[d]; return [d, x.devices || 0, x.sessions || 0, x.peak || 0, x.songs || 0].join(","); })];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+    a.download = "hepta-sync-viewers.csv"; a.click();
+  };
+  function usage() {
+    const max = (stats && stats.maxListeners) || 2000, now = (show && show.listeners) || 0, peak = (stats && stats.peak) || 0;
+    $("uMax").textContent = n(max);
+    $("uBar").style.width = Math.min(100, now / max * 100) + "%";
+    $("uPeak").textContent = n(peak);
+    $("uPeakBar").style.width = Math.min(100, peak / max * 100) + "%";
+  }
+  function chart(nights) {
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(Date.now() - 6 * 3600e3 - i * 86400e3).toISOString().slice(0, 10);
+      days.push({ d, ...(nights[d] || {}) });
+    }
+    const W = 700, H = 220, L = 34, B = 26, T = 10, max = Math.max(4, ...days.map((x) => x.devices || 0), ...days.map((x) => x.peak || 0));
+    const mag = Math.pow(10, Math.floor(Math.log10(max))), step = max / mag > 5 ? mag * 2 : mag;
+    const top = Math.ceil(max / step) * step, y = (v) => T + (H - T - B) * (1 - v / top), bw = (W - L) / days.length;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Phones per night for the last two weeks">`;
+    for (let v = 0; v <= top; v += step) svg += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#242a40"/><text x="${L - 6}" y="${y(v) + 4}" fill="#A8B0C2" font-size="11" text-anchor="end">${v}</text>`;
+    days.forEach((x, i) => {
+      const cx = L + i * bw, h = y(0) - y(x.devices || 0);
+      svg += `<rect x="${cx + bw * 0.18}" y="${y(x.devices || 0)}" width="${bw * 0.64}" height="${Math.max(0, h)}" rx="4" fill="#7C5CFF"><title>${x.d}: ${x.devices || 0} phones, ${x.peak || 0} at once</title></rect>`;
+      if (x.peak) svg += `<line x1="${cx + bw * 0.12}" x2="${cx + bw * 0.88}" y1="${y(x.peak)}" y2="${y(x.peak)}" stroke="#E9B949" stroke-width="3" stroke-linecap="round"/>`;
+      if (i % 2 === 0) svg += `<text x="${cx + bw / 2}" y="${H - 8}" fill="#A8B0C2" font-size="11" text-anchor="middle">${new Date(x.d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" })}</text>`;
+    });
+    $("chart").innerHTML = svg + "</svg>";
+  }
+
+  // ---- tracks ----
+  async function loadFiles() {
+    const r = await authed("/media").catch(() => null);
+    if (r && r.ok) files = (await r.json()).files || [];
+    $("uFiles").textContent = n(files ? files.length : 0);
+    $("uStore").textContent = files ? (files.reduce((a, f) => a + (f.size || 0), 0) / 1e6).toFixed(0) + " MB" : "—";
+    renderTracks();
+  }
+  let playlist = [];
+  async function loadTracks() {
+    const r = await authed("/tracks").catch(() => null);
+    if (r && r.ok) { const j = await r.json(); overrides = j.overrides || {}; playlist = j.playlist || []; }
+    renderTracks();
+  }
+  function allTracks() {
+    const m = new Map();
+    for (const p of playlist) m.set(p.file, { ...p, inPlaylist: true });
+    for (const f of files || []) if (!m.has(f.name)) m.set(f.name, { file: f.name, title: "", artist: "" });
+    return [...m.values()].map((t) => {
+      const f = (files || []).find((x) => x.name === t.file), o = overrides[t.file];
+      const tagTitle = t.title && t.title !== t.file.replace(/\.[^.]+$/, "") ? t.title : "";
+      return { ...t, up: !!f, size: f && f.size, o, title: (o && o.title) || tagTitle, artist: (o && o.artist) || t.artist || "" };
+    }).sort((a, b) => (a.title || a.file).localeCompare(b.title || b.file));
+  }
+  function renderTracks() {
+    const all = allTracks(), q = ($("tq").value || "").toLowerCase();
+    const groups = { all, missing: all.filter((t) => !t.title || !t.artist), edited: all.filter((t) => t.o), notup: all.filter((t) => !t.up) };
+    for (const [k, id] of [["all", "cAll"], ["missing", "cMissing"], ["edited", "cEdited"], ["notup", "cNotup"]]) $(id).textContent = groups[k].length;
+    const list = groups[filter].filter((t) => !q || (t.title + " " + t.artist + " " + t.file).toLowerCase().includes(q));
+    $("tEmpty").hidden = all.length > 0;
+    $("tracks").innerHTML = list.map((t, i) => `<div class="track" data-i="${i}">
+      <div><b>${esc(t.title || "No title")}</b> <span class="muted">${esc(t.artist || "No artist")}</span>
+        <div class="f">${esc(t.file)}${t.duration ? " · " + fmt(t.duration * 1000) : ""} · ${t.up ? '<span class="ok">✓ Uploaded</span>' + (t.size ? " " + (t.size / 1e6).toFixed(1) + " MB" : "") : '<span class="no">Not uploaded</span>'}${t.o ? " · edited" : ""}</div></div>
+      <button type="button" data-edit="${i}">Edit</button>
+      <form hidden data-form="${i}"><input type="text" name="title" placeholder="Title" value="${esc(t.title)}" aria-label="Title"><input type="text" name="artist" placeholder="Artist" value="${esc(t.artist)}" aria-label="Artist"><button class="p">Save</button>${t.o ? '<button type="button" data-reset>Use file tags</button>' : '<span></span>'}</form>
+    </div>`).join("");
+    $("tracks").querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => { const f = $("tracks").querySelector(`[data-form="${b.dataset.edit}"]`); f.hidden = !f.hidden; });
+    $("tracks").querySelectorAll("form").forEach((f) => {
+      const t = list[+f.dataset.form];
+      const save = async (title, artist) => { await authed("/tracks", { method: "POST", body: JSON.stringify({ file: t.file, title, artist }) }); await loadTracks(); };
+      f.onsubmit = (e) => { e.preventDefault(); save(f.title.value.trim(), f.artist.value.trim()); };
+      const r = f.querySelector("[data-reset]"); if (r) r.onclick = () => save("", "");
+    });
+  }
+  $("tq").oninput = renderTracks;
+  document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderTracks(); });
+
+  if (key) authed("/stats").then((r) => { if (r.ok) start(); else { store.del("hepta-sync-owner-key"); $("login").hidden = false; } }).catch(() => { $("login").hidden = false; });
+  else $("login").hidden = false;
+})();
+</script>
+</body>
+</html>

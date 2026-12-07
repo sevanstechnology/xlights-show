@@ -1,11 +1,15 @@
-// xlights-show: the light show page at sevans.io/xlights/show.
+// xlights-show: the light show page at sevans.io/xlights, with Hepta Sync built in.
 //
-// The page itself is static (public/). This Worker adds two small endpoints:
+// The page itself is static (public/xlights/). Hepta Sync (src/hepta-sync.js) answers /xlights/api/* and plays
+// the show's music on visitors' phones in step with the lights. This Worker also keeps two small endpoints:
 //   GET  /xlights/show/api/show    -> the latest show info (playlist, schedule, on/off, now playing) for the page
 //   POST /xlights/show/api/update  -> FPP sends that info here every minute (fpp/sevans-show-sync.sh)
 //
 // FPP only ever calls out to this endpoint; nothing on the internet can reach FPP.
 // The update key lives only on FPP; this Worker keeps just its SHA-256 (UPDATE_KEY_SHA256 in wrangler.jsonc).
+
+import { handleSync, SYNC_PREFIX, Show } from "./hepta-sync.js";
+export { Show };
 
 const SHOW = "/xlights/show/api/show";
 const UPDATE = "/xlights/show/api/update";
@@ -15,6 +19,11 @@ const HEARTBEAT_MS = 3 * 60 * 1000; // unchanged info is re-saved at most every 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith(SYNC_PREFIX)) return handleSync(req, env);
+    // the page moved from /xlights/show/ to /xlights/; old links and bookmarks still land on it
+    if (url.pathname === "/xlights/show" || url.pathname === "/xlights/show/" || url.pathname === "/xlights/show/index.html")
+      return redirect("/xlights/" + url.search + url.hash);
+    if (url.pathname === "/xlights/show/sign.html") return redirect("/xlights/sign.html");
     if (url.pathname === SHOW) {
       if (req.method !== "GET" && req.method !== "HEAD") return json({ error: "method" }, 405);
       const state = (await env.SHOW_KV.get("state", "json")) || null;
@@ -74,6 +83,10 @@ function clean(b) {
     songs,
     schedule,
   };
+}
+
+function redirect(to) {
+  return new Response(null, { status: 301, headers: { Location: to, "cache-control": "no-store" } });
 }
 
 function json(data, status = 200) {

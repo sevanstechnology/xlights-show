@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D17">
+<title>How it works – Hepta Sync</title>
+<meta name="description" content="Clock-locked audio: how Hepta Sync keeps every phone in step with your show.">
+<meta property="og:title" content="How it works – Hepta Sync">
+<meta property="og:description" content="Clock-locked audio: how Hepta Sync keeps every phone in step with your show.">
+<link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/xlights/sync/sync.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hs"><div class="wrap"><nav aria-label="Hepta Sync">
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Sync <small>by Sevans Technology</small></a>
+  <a class="l" href="/xlights/sync/how-it-works/" aria-current=page>How it works</a><a class="l" href="/xlights/sync/hear-the-sync/">Hear the sync</a><a class="l" href="/xlights/sync/pricing/">Pricing</a><a class="l" href="/xlights/sync/docs/">Docs</a><a class="l" href="/xlights/sync/downloads/">Downloads</a>
+  <a class="btn s sm" href="/xlights/dashboard/">Dashboard</a>
+  <button class="menu" type="button" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))">Menu</button>
+</nav></div></header>
+<main id="main">
+
+<style>
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .math{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;font:14px/1.8 var(--mono)}
+  .math b{color:var(--gold);font-weight:600}
+  .tl{display:grid;gap:14px;margin-top:30px}
+  .tl .row{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+  .tl .k{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700}
+  .tl p{margin:4px 0 0;color:var(--paper-muted)}
+  .compare{width:100%;border-collapse:collapse;margin-top:26px;font-size:.95rem}
+  .compare th,.compare td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .compare th{color:var(--muted);font-weight:500;font-size:.82rem}
+  @media (max-width:860px){.split{grid-template-columns:1fr}}
+</style>
+<section class="page-hero"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h1>Clock-locked, not streamed</h1>
+  <p class="intro">A live audio stream always arrives late, and a different amount late on every phone. Hepta Sync doesn't stream. It gives every device the same clock and the same song, and tells each one where on that clock the song should be.</p>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap split">
+  <div>
+    <h2>One sentence of maths</h2>
+    <p class="intro">Your show player reports "at show-clock time <b>T</b>, the song was at <b>P</b>". A phone that knows the show clock plays position <b>P + (now − T)</b>. Network delay doesn't appear anywhere in that sum. Only the clock does, and clocks can be measured.</p>
+  </div>
+  <div class="math" aria-label="Example calculation">
+    show player: at <b>T</b> = 20:31:07.250 → song at <b>P</b> = 42.180 s<br>
+    phone clock offset (measured) = −3.412 s<br>
+    phone, at 20:31:09.900 show time:<br>
+    &nbsp;&nbsp;play 42.180 + (09.900 − 07.250) = <b>44.830 s</b><br>
+    <span class="muted">…whether the message took 40 ms or 900 ms to arrive.</span>
+  </div>
+</div></section>
+
+<section class="paper"><div class="wrap">
+  <div class="eyebrow">Step by step</div>
+  <h2>What happens when someone taps Listen</h2>
+  <div class="tl">
+    <div class="row"><div class="k">1</div><div><h3>The phone measures the show clock</h3><p>It asks the nearest Hepta Sync edge for the time several times, keeps the fastest round trips, and works out the difference to within a few milliseconds. It keeps re-checking every few seconds, so a network that changes mid-song doesn't matter.</p></div></div>
+    <div class="row"><div class="k">2</div><div><h3>It downloads the song once</h3><p>The current song (and the next one) download in the background and decode on the phone. Weak signal only affects how quickly the first song starts, never whether it's in time.</p></div></div>
+    <div class="row"><div class="k">3</div><div><h3>It schedules the audio against the speaker</h3><p>Phones report when audio actually leaves the speaker. Hepta Sync schedules the song so the right sample comes out at the right moment, including the phone's own output delay.</p></div></div>
+    <div class="row"><div class="k">4</div><div><h3>It keeps checking itself</h3><p>Twice a second the phone compares where it is with where the show is. Small drift is pulled back with speed changes of a fraction of a percent, too small to hear. Anything bigger re-lines up with a quick fade.</p></div></div>
+    <div class="row"><div class="k">5</div><div><h3>Your player keeps talking</h3><p>The FPP plugin reports every song change, pause and stop at once, and a heartbeat every few seconds. It reads FPP's MultiSync packets for the tightest timing, or FPP's status when MultiSync is off.</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Compared</div>
+  <h2>Why not FM or a live stream?</h2>
+  <table class="compare">
+    <thead><tr><th></th><th>FM transmitter</th><th>Live audio stream</th><th>Hepta Sync</th></tr></thead>
+    <tbody>
+      <tr><td>Timing</td><td>In sync</td><td>Seconds behind, different on every phone</td><td>In sync on every phone</td></tr>
+      <tr><td>Hardware</td><td>Transmitter, antenna</td><td>Encoder or server</td><td>None</td></tr>
+      <tr><td>Who can listen</td><td>Cars with radios</td><td>Phones</td><td>Phones, cars via Bluetooth/CarPlay, speakers</td></tr>
+      <tr><td>Sound</td><td>Static, interference</td><td>Compressed, buffering</td><td>The original song file</td></tr>
+      <tr><td>Rules</td><td>Low-power limits apply</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="paper"><div class="wrap">
+  <h2>What the plugin sends, and doesn't</h2>
+  <div class="cards" style="margin-top:24px">
+    <div class="card"><h3>Sends</h3><p>The song that's playing, its position on the show clock, your playlist, your next scheduled show time, and the song files themselves (once each).</p></div>
+    <div class="card"><h3>Never sends</h3><p>Your sequences, your network details, or anything from outside FPP's music folder. FPP isn't reachable from the internet at all.</p></div>
+    <div class="card"><h3>Phones send</h3><p>A random device code (so we can count phones, not people) and clock checks. No accounts, names, location or ads.</p></div>
+  </div>
+</div></section>
+
+</main>
+<footer class="hs"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:var(--text)">Hepta Sync</b><p style="margin:8px 0 0;max-width:34ch">Your show's soundtrack on the phones your audience already has, locked to the lights.</p></div>
+    <div><h4>Product</h4><ul><li><a href="/xlights/sync/how-it-works/">How it works</a></li><li><a href="/xlights/sync/hear-the-sync/">Hear the sync</a></li><li><a href="/xlights/sync/pricing/">Pricing</a></li></ul></div>
+    <div><h4>Resources</h4><ul><li><a href="/xlights/sync/docs/">Docs</a></li><li><a href="/xlights/sync/downloads/">Downloads</a></li><li><a href="/xlights/dashboard/">Show dashboard</a></li></ul></div>
+    <div><h4>See it live</h4><ul><li><a href="/xlights/">Blossom Time Show</a></li><li><a href="https://sevans.io/">Sevans Technology</a></li><li><a href="https://sevans.io/privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="legal">© 2026 Sevans Technology. Hepta Sync is a Sevans Technology product.</div>
+</div></footer>
+
+</body>
+</html>

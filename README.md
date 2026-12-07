@@ -1,12 +1,43 @@
 # xlights-show
 
-The Christmas light show page at **https://sevans.io/xlights/show/**: a big "Listen on your phone" button
-(PulseMesh), show times with an "on now" badge, the playlist, a Buy Me a Coffee link and a printable
-yard sign with a QR code (`/xlights/show/sign.html`).
+The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sync** built in: visitors tap
+*Listen on this phone* and hear the show's music in step with the lights, in the browser, no app.
 
-## Edit the show
+| Address | What |
+|---|---|
+| `/xlights/` | The show page (yard sign: `sevans.io/lights` → here; old `/xlights/show/` links redirect) |
+| `/xlights/dashboard/` | Show dashboard: listeners, nightly audience, FPP status, tracks (edit titles/artists), usage. Sign in with the show key. |
+| `/xlights/sync/` | Hepta Sync product pages: how it works, hear the sync (two-phone demo), pricing, docs, downloads |
+| `/xlights/api/*` | Hepta Sync API (`src/hepta-sync.js`): clock, live timeline, songs, stats |
+| `/xlights/sdk/hepta-sync.js` | The player (`<hepta-sync-player show="blossom-time">`) and `HeptaSync` engine |
+| `/xlights/show/api/*` | Show info from `fpp/sevans-show-sync.sh` (schedule, playlist) |
 
-Everything lives in the `show-config` block near the top of `public/xlights/show/index.html`:
+## Hepta Sync
+
+- **How it syncs:** every Cloudflare edge shares one clock. The FPP plugin and each phone measure their offset to it
+  (`/xlights/api/time`). The plugin reports "at clock time T the song was at P"; phones play `P + (now − T)`,
+  scheduled against their speaker's real output time, and correct drift with inaudible speed changes. Songs over
+  7 minutes stream with seeking instead of being decoded whole (phones run out of memory on 25-minute mixes).
+- **Show:** code `blossom-time` (`SYNC_SHOW` in `wrangler.jsonc`). The show key is the same key FPP already uses
+  for `sevans-show-sync.sh`; only its SHA-256 is stored (`UPDATE_KEY_SHA256`).
+- **Storage:** live timeline, stats and listener sockets in a Durable Object (`Show`, SQLite-backed, created by the
+  `hepta-sync-v1` migration on deploy). Songs in the existing `SHOW_KV` namespace in 20 MB pieces (95 MB per song).
+  KV's free tier allows 1,000 writes a day and 1 GB, so upload the show's playlists rather than a whole music library.
+- **Demo:** `/xlights/api/show/demo` is a 32-second beat looping on the shared clock since 1 Jan 2026 (for *Hear the sync*).
+
+### FPP plugin (`fpp/fpp-plugin-hepta-sync/`)
+1. Copy the folder to `/home/fpp/media/plugins/` on FPP (or download the zip from `/xlights/sync/downloads/`),
+   then run `scripts/fpp_install.sh` once.
+2. FPP › Content Setup › **Hepta Sync**: server `https://sevans.io/xlights`, show `blossom-time`, and paste the key
+   from your copy of `sevans-show-sync.sh`. Save, then **Start / restart Hepta Sync**.
+3. For the tightest timing turn on MultiSync (Multicast). Set **Timing nudge** if every phone is early or late.
+
+After changing the plugin, rebuild the download: `cd fpp && zip -qr ../public/xlights/sync/downloads/fpp-plugin-hepta-sync.zip fpp-plugin-hepta-sync`.
+Product pages are generated: edit `tools/build-sync-pages.py`, then `python3 tools/build-sync-pages.py`.
+
+## Edit the show page
+
+Everything lives in the `show-config` block near the top of `public/xlights/index.html`:
 
 ```json
 {
@@ -17,26 +48,27 @@ Everything lives in the `show-config` block near the top of `public/xlights/show
     { "name": "Lights only", "start": "21:30", "end": "22:00", "music": false }
   ],
   "season": { "first": "2026-11-28", "last": "2027-01-01" },
-  "listen": { "web": "https://player.pulsemesh.io", "fm": "" },
+  "listen": { "show": "blossom-time", "fm": "" },
   "songs": [ { "title": "Last Christmas", "artist": "Wham!" } ]
 }
 ```
 
 - `schedule`: each block of the night, 24-hour Pacific times. `"music": false` marks a lights-only block. The top of the page shows whether the show is on, lights only, or off, and when the next show starts.
-- `listen.web`: your display's link from the PulseMesh dashboard (plain `https://player.pulsemesh.io` works too).
+- `listen.show`: the Hepta Sync show code.
 - `listen.fm`: an FM frequency such as `"88.3"` if you also broadcast on a radio transmitter.
 
 ## How it is hosted
 
-This is a static-assets-only Cloudflare Worker named `xlights-show`. The `sevans.io` custom domain belongs
+This is a Cloudflare Worker named `xlights-show`. The `sevans.io` custom domain belongs
 to the `sevans-io` Worker, so that Worker forwards `/xlights/show/*` here through a service binding
-(`XLIGHTS_SHOW`). Deploy this Worker **before** the sevans-io change that adds the binding.
+(`XLIGHTS_SHOW`) and passes `/xlights/*` here. Deploy this Worker **before** the matching sevans-io change.
 
 1. Cloudflare dashboard → Workers & Pages → Create → Import a repository → `sevanstechnology/xlights-show`.
    Build command: *(empty)*. Deploy command: `npx wrangler deploy`.
 2. Then merge the sevans-io change that adds the `XLIGHTS_SHOW` service binding.
 
-Local preview: `npm install && npm run dev`, then open http://localhost:8787/xlights/show/.
+Local preview: `npm install && npm run dev`, then open http://localhost:8787/xlights/. For FPP-style tests put a
+test `UPDATE_KEY_SHA256=` in `.dev.vars`.
 
 ## Live show info from FPP
 
@@ -60,16 +92,5 @@ Install on FPP:
 
 Schedule names come from your FPP playlist names, and a playlist with no audio shows as "lights only".
 Song titles and artists come from the MP3 tags (else the file name).
-
-## PulseMesh setup (on the show player)
-
-1. FPP 7+: Status/Control → MultiSync → tick **Send MultiSync Packets**; Content Setup → Plugin Manager →
-   install **PulseMesh Connector**, restart fppd.
-2. pulsemesh.io: register, add the display, Devices → **Local player** → Configure → **Mint a token**.
-3. FPP: Content Setup → PulseMesh → paste the token → Save (status shows Connected). The first connection
-   uploads your audio (allow ~20 minutes).
-
-The free Starter plan allows 5 phones at once. Running xSchedule instead of FPP:
-https://pulsemesh.io/guides/stream-xlights-audio-to-phones
 
 Copyright Sevans Technology. Songs belong to their artists and labels.

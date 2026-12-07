@@ -1,7 +1,8 @@
 {
-  // sevans.io/xlights/show - the Christmas light show page.
-  // sevans.io's own Worker (sevanstechnology/sevans-io) sends /xlights/show/* here through a service binding,
-  // so this Worker needs no route of its own. src/worker.js answers /xlights/show/api/*; everything else is static.
+  // sevans.io/xlights - the Christmas light show page, with Hepta Sync (the show's music on visitors' phones) built in.
+  // sevans.io's own Worker (sevanstechnology/sevans-io) sends /xlights/* here through a service binding,
+  // so this Worker needs no route of its own. src/worker.js answers /xlights/api/* (Hepta Sync) and
+  // /xlights/show/api/* (show info from FPP); everything else is static.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "xlights-show",
   "compatibility_date": "2026-11-01",
@@ -11,16 +12,23 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/xlights/show/api/*"],
+    "run_worker_first": ["/xlights/api/*", "/xlights/show/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // live show info sent by FPP (fpp/sevans-show-sync.sh)
+  // live show info sent by FPP (fpp/sevans-show-sync.sh), and the songs Hepta Sync plays on phones
   "kv_namespaces": [{ "binding": "SHOW_KV", "id": "9db8ee6dea864d73b755e62c3e08ea52" }],
+  // Hepta Sync: one Durable Object per show holds the live timeline and the phones listening
+  "durable_objects": { "bindings": [{ "name": "SHOWS", "class_name": "Show" }] },
+  "migrations": [{ "tag": "hepta-sync-v1", "new_sqlite_classes": ["Show"] }],
   "vars": {
     // SHA-256 of the key FPP sends. The key itself is only on FPP. To change it: make a new key,
-    // put its sha256 here, and paste the key into the script on FPP.
-    "UPDATE_KEY_SHA256": "c5ca6c4bd06f0330c709a3643fbf84cc3872db6d7d0d86f6ca6068f07adfd0dc"
+    // put its sha256 here, and paste the key into the script and the Hepta Sync plugin on FPP.
+    "UPDATE_KEY_SHA256": "c5ca6c4bd06f0330c709a3643fbf84cc3872db6d7d0d86f6ca6068f07adfd0dc",
+    // Hepta Sync show code (FPP plugin "Show code") and the name phones show until FPP sends one
+    "SYNC_SHOW": "blossom-time",
+    "SYNC_SHOW_NAME": "Blossom Time Show",
+    "SYNC_MAX_LISTENERS": "2000"
   },
   "observability": { "enabled": true }
 }

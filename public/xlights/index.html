@@ -7,10 +7,10 @@
 <meta name="description" content="A Christmas light show set to music. Tune in on your phone and listen to the lights in sync.">
 <meta property="og:title" content="Blossom Time Show · Listen to the Lights">
 <meta property="og:description" content="Every light is programmed to the music. Open this page at the show and press play to hear it on your phone.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://sevans.io/xlights/show/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sevans.io/xlights/">
 <meta property="og:image" content="https://sevans.io/assets/brand/og-image-1200x630.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0D17">
-<link rel="canonical" href="https://sevans.io/xlights/show/">
+<link rel="canonical" href="https://sevans.io/xlights/">
 <link rel="icon" href="https://sevans.io/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="https://sevans.io/assets/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="https://sevans.io/assets/apple-touch-icon-180.png">
 <link rel="preload" href="https://sevans.io/assets/fonts/space-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,7 +23,8 @@
     Leave the list empty and the page says the times are coming soon.
   - season: first and last night, "YYYY-MM-DD". Leave empty to skip.
   - songs: in show order, as "Title" or { "title": "...", "artist": "..." }. Leave the list empty and the playlist says "coming soon".
-  - listen: the PulseMesh link for your display (from the PulseMesh dashboard), and an FM frequency if you also broadcast one.
+  - listen: "show" is the Hepta Sync show code (the same one set in the Hepta Sync plugin on FPP); "fm" is an FM
+    frequency such as "88.3" if you also broadcast on a radio transmitter.
 -->
 <script type="application/json" id="show-config">
 {
@@ -34,9 +35,7 @@
   ],
   "season": { "first": "", "last": "" },
   "listen": {
-    "web": "https://player.pulsemesh.io",
-    "ios": "https://apps.apple.com/us/app/pulsemesh/id6695758719",
-    "android": "https://play.google.com/store/apps/details?id=io.pulsemesh.app",
+    "show": "blossom-time",
     "fm": ""
   },
   "donate": "https://buymeacoffee.com/sevanstechnology",
@@ -72,9 +71,11 @@
   .status.lights .now::before { border-color: var(--gold); }
   .status[hidden] { display: none; }
 
-  .listen-btn { min-height: 64px; padding: 0 34px; font-size: 19px; border-radius: 14px; }
-  .listen-btn svg { width: 24px; height: 24px; }
-  .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .player { max-width: 560px; margin: 0 auto; text-align: left; scroll-margin-top: 90px;
+    --hs-accent: var(--accent); --hs-panel: #141829; --hs-line: var(--line); --hs-ink: #E6E9F2; --hs-muted: #A8B0C2; --hs-font: var(--head); }
+  .player hepta-sync-player { display: block; min-height: 300px; }
+  .powered { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+  .powered a { color: inherit; }
   .fm { margin-top: 18px; color: var(--muted); font-size: 15.5px; }
   .fm b { color: var(--text); font-family: var(--head); }
 
@@ -126,7 +127,7 @@
     <nav id="nav" aria-label="Show">
       <a href="#listen">How to listen</a><a href="#when">Show times</a><a href="#playlist">Playlist</a><a href="#give">Say thanks</a>
     </nav>
-    <a class="btn primary sm" data-listen href="https://player.pulsemesh.io" rel="noopener">Listen</a>
+    <a class="btn primary sm" href="#listen-now">Listen</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
@@ -141,11 +142,9 @@
     <div class="eyebrow">Listen to the lights</div>
     <h1 data-name>Blossom <em>Time Show</em></h1>
     <p class="lead" data-tagline>Every light is programmed to the music. Pull up, tune in, and watch the house sing.</p>
-    <div class="hero-cta">
-      <a class="btn primary listen-btn" data-listen href="https://player.pulsemesh.io" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>
-        Listen on your phone
-      </a>
+    <div class="player" id="listen-now">
+      <hepta-sync-player show="blossom-time" compact></hepta-sync-player>
+      <p class="powered">No app needed. Music by <a href="/xlights/sync/">Hepta Sync</a>, in step with the lights.</p>
     </div>
     <p class="fm" data-fm hidden>In the car? Tune your radio to <b></b> FM.</p>
   </div>
@@ -156,18 +155,15 @@
     <div class="center">
       <div class="eyebrow">How to listen</div>
       <h2>Hear the music right from your phone.</h2>
-      <p class="sub">The music plays on your phone, timed to the lights. It works while the show is running.</p>
+      <p class="sub">The music plays right here in your browser, timed to the lights. Nothing to download. It works while the show is running.</p>
     </div>
     <ol class="how">
       <li><h3>Come by the house</h3><p>Park somewhere safe, or stand on the sidewalk, where you can see the lights.</p></li>
-      <li><h3>Tap &ldquo;Listen&rdquo;</h3><p>It opens the PulseMesh player. Pick <b>Blossom Time</b> from the list, or let it find the show near you.</p></li>
-      <li><h3>Press play</h3><p>Turn it up, or connect to your car speakers, and watch the lights dance with the music.</p></li>
+      <li><h3>Tap &ldquo;Listen on this phone&rdquo;</h3><p>At the top of this page. Your phone syncs to the show in a second or two and the music starts right where the lights are.</p></li>
+      <li><h3>Turn it up</h3><p>Use your phone speaker, or connect to your car or a Bluetooth speaker and pick it under <b>Listening through a car or Bluetooth?</b> so the music lines up.</p></li>
     </ol>
-    <div class="apps">
-      <a class="btn ghost sm" data-ios href="https://apps.apple.com/us/app/pulsemesh/id6695758719" rel="noopener">PulseMesh for iPhone</a>
-      <a class="btn ghost sm" data-android href="https://play.google.com/store/apps/details?id=io.pulsemesh.app" rel="noopener">PulseMesh for Android</a>
-    </div>
-    <p class="tips">The free PulseMesh app keeps the music most tightly in time. The web player works too, with nothing to install. Please keep headlights low and leave driveways clear for the neighbors.</p>
+    <div class="apps"><a class="btn primary sm" href="#listen-now">Listen now</a></div>
+    <p class="tips">Keep this page open while you watch; the screen stays on so the music doesn't stop. Please keep headlights low and leave driveways clear for the neighbors.</p>
   </div>
 </section>
 
@@ -218,7 +214,7 @@
   <div class="wrap">
     <div class="legal" style="margin-top:0;border-top:0;padding-top:0">
       <span>© <span id="yr">2026</span> Sevans Technology. Sequenced in <a href="https://xlights.org" rel="noopener">xLights</a>. Songs belong to their artists and labels.</span>
-      <span><a href="https://sevans.io/">sevans.io</a> · <a href="/xlights/show/sign.html">Print a yard sign</a> · <a href="https://sevans.io/privacy">Privacy</a></span>
+      <span><a href="https://sevans.io/">sevans.io</a> · <a href="/xlights/sign.html">Print a yard sign</a> · <a href="/xlights/sync/">Hepta Sync</a> · <a href="https://sevans.io/privacy">Privacy</a></span>
     </div>
   </div>
 </footer>
@@ -235,9 +231,7 @@
     document.title = cfg.name + ' · Listen to the Lights';
   }
   if (cfg.tagline) $('[data-tagline]').textContent = cfg.tagline;
-  if (L.web) $$('[data-listen]').forEach((a) => a.href = L.web);
-  if (L.ios) $('[data-ios]').href = L.ios;
-  if (L.android) $('[data-android]').href = L.android;
+  if (L.show) $('hepta-sync-player').setAttribute('show', L.show);
   if (L.fm) { const p = $('[data-fm]'); p.querySelector('b').textContent = L.fm; p.hidden = false; }
   if (cfg.donate) $('[data-donate]').href = cfg.donate;
 
@@ -309,6 +303,7 @@
   refresh(); setInterval(refresh, 60000);
 })();
 </script>
+<script src="/xlights/sdk/hepta-sync.js"></script>
 <script src="https://sevans.io/assets/site.js" defer></script>
 </body>
 </html>
