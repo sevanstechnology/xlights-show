@@ -117,6 +117,13 @@
 
     emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
     setMode(mode, extra) {
+      // a listen counts once this phone has played 60 seconds of the show
+      const now = performance.now();
+      if (this.mode === "playing" && this.lastModeAt) this.heardMs = (this.heardMs || 0) + (now - this.lastModeAt);
+      this.lastModeAt = now;
+      if (!this.heardSent && this.heardMs >= 60000 && this.ws && this.ws.readyState === 1) {
+        try { this.ws.send('{"type":"heard"}'); this.heardSent = true; } catch (e) {}
+      }
       this.mode = mode;
       this.emit("state", Object.assign({ mode, errorMs: this.lastErr, rttMs: this.clock.rtt, delayMs: this.delayMs }, extra || {}));
     }
@@ -132,10 +139,12 @@
       this.openSocket();
     }
     openSocket() {
-      const u = this.server.replace(/^http/, "ws") + `/api/show/${this.slug}/ws?d=${deviceId()}`;
+      const ua = navigator.userAgent || "";
+      const plat = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(ua) ? "android" : /Windows|Macintosh|Linux|CrOS/.test(ua) ? "desktop" : "other";
+      const u = this.server.replace(/^http/, "ws") + `/api/show/${this.slug}/ws?d=${deviceId()}&p=${plat}`;
       const ws = new WebSocket(u);
       this.ws = ws;
-      ws.onopen = () => { this.wsTries = 0; this.wsOpen = true; };
+      ws.onopen = () => { this.wsTries = 0; this.wsOpen = true; this.heardSent = false; };
       ws.onmessage = (e) => {
         let m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.type === "hello" || m.type === "info") this.onShow(m.show);
@@ -182,6 +191,7 @@
       if (tl.loop && tl.duration > 0) { const d = tl.duration * 1000; return ((p % d) + d) % d; }
       return p;
     }
+    artUrl(file) { return file ? `${this.server}/api/show/${this.slug}/art/${encodeURIComponent(file)}` : ""; }
     position() {
       const now = this.clock.now();
       return now === null ? null : this.showPosAt(now);
@@ -426,6 +436,8 @@
   .label{text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;color:var(--hs-muted);font-weight:600}
   .title{font-size:1.25rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
   .artist{color:var(--hs-muted)}
+  .nowtop{display:flex;gap:14px;align-items:center}
+  .nowtop img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:var(--hs-line)}
   .bar{height:6px;background:var(--hs-line);border-radius:6px;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--hs-accent);border-radius:6px}
   .times{display:flex;justify-content:space-between;font-size:.75rem;color:var(--hs-muted);font-variant-numeric:tabular-nums}
@@ -480,9 +492,10 @@
         <button class="big" id="go" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Listen on this phone</span></button>
         <div class="status"><span class="dot" id="dot"></span><span id="st">Tap Listen, then turn your volume up.</span></div>
         <div class="now" id="now">
+          <div class="nowtop"><img id="art" alt="" hidden><div style="min-width:0">
           <div class="label" id="nowLabel">Now playing</div>
           <div class="title" id="title">—</div>
-          <div class="artist" id="artist"></div>
+          <div class="artist" id="artist"></div></div></div>
           <div class="bar"><i id="prog"></i></div>
           <div class="times"><span id="el">0:00</span><span id="du">0:00</span></div>
         </div>
@@ -567,6 +580,7 @@
       $("links").hidden = !(s.links && s.links.length);
       $("links").innerHTML = (s.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
       $("lc").textContent = s.listeners ? `${s.listeners} listening` : "";
+      $("adjust").hidden = s.presets === false;
       $("next").hidden = !s.upNext;
       $("next").textContent = s.upNext ? `Up next: ${s.upNext.title || s.upNext.file}` : "";
       $("plWrap").hidden = !(s.playlist && s.playlist.length);
@@ -583,6 +597,11 @@
       $("title").textContent = playing || tl.status === "paused" ? tl.title || song.title || (tl.file || "").replace(/\.[^.]+$/, "") : nextShowText(s) || "The show will start soon";
       $("artist").textContent = playing ? tl.artist || song.artist || "" : "";
       this.duration = tl.duration || song.duration || 0;
+      const art = $("art"), want = playing ? this.hs.artUrl(tl.file) : "";
+      if (want !== this.artFor) {
+        this.artFor = want; art.hidden = true;
+        if (want) { art.onload = () => { if (this.artFor === want) art.hidden = false; }; art.onerror = () => { art.hidden = true; }; art.src = want; }
+      }
       $("du").textContent = fmt(this.duration * 1000);
       $("pl").innerHTML = (s.playlist || []).map((x) => `<li class="${x.file === tl.file && playing ? "cur" : ""}"><span>${esc(x.title || x.file)}${x.artist ? ` <small>· ${esc(x.artist)}</small>` : ""}</span><small>${x.duration ? fmt(x.duration * 1000) : ""}</small></li>`).join("");
     }

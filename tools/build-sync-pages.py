@@ -392,12 +392,12 @@ DOCS_SECTIONS = [
 <p>You need: a show run by <b>Falcon Player (FPP) 6 or newer</b> with an internet connection (outbound only), your songs as audio files in FPP's music folder, and a show code and key from Sevans Technology.</p>
 <p>Visitors need a phone with a modern browser. There's nothing to install.</p>"""),
         ("setup", "Setup guide", """<ol>
-<li><b>Install the plugin.</b> Download it from <a href="/xlights/sync/downloads/">Downloads</a> and copy the <code>fpp-plugin-hepta-sync</code> folder to <code>/home/fpp/media/plugins/</code> on FPP (File Manager or <code>scp</code>), then run <code>scripts/fpp_install.sh</code> once.</li>
+<li><b>Install the plugin.</b> In FPP open <b>Content Setup › Plugin Manager</b>, paste <code>https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json</code> into the box at the top, load it and press <b>Install</b>. Restart FPPD when asked.</li>
 <li><b>Connect your show.</b> FPP › Content Setup › <b>Hepta Sync</b>: enter the server, your show code and show key, then Save.</li>
 <li><b>Fill in what visitors see:</b> show name, show times, a message (headlights, parking) and links such as a donation page.</li>
-<li><b>Start it:</b> click <b>Start / restart Hepta Sync</b>, or restart FPPD. The status box should say <b>Cloud: ok</b>.</li>
+<li><b>Check it:</b> the plugin page's header should say <b>Connected</b>. If not, use <b>Status › Start / restart Hepta Sync</b>.</li>
 <li><b>Turn on MultiSync</b> for the tightest timing (FPP › Status/Control › MultiSync › Send MultiSync, Multicast).</li>
-<li><b>Upload your songs.</b> Songs in your playlists upload by themselves; <b>Upload every song</b> sends the whole music folder.</li>
+<li><b>Upload your songs.</b> Songs in your playlists upload by themselves, with their album art; <b>Songs › Upload every song</b> sends the whole music folder.</li>
 <li><b>Test with two phones</b> side by side on the show page.</li>
 </ol>"""),
         ("checklist", "Opening night checklist", """<ul>
@@ -415,6 +415,7 @@ DOCS_SECTIONS = [
 <li><b>Songs:</b> songs in the current and next scheduled playlists upload once, checked by SHA-256, and re-upload when the file changes. Up to 95 MB per song. Tracks longer than 7 minutes (ride-throughs, DJ mixes) stream to phones instead of downloading whole, so they're a little less tight (typically within 30–50 ms).</li>
 <li><b>Show info:</b> playlist, up next and the next scheduled start time from FPP's scheduler.</li>
 </ul>
+<p>The plugin page (Content Setup › Hepta Sync) has Status, Connection, Show page, Songs and Log tabs, in the same look as Smart Home Tools.</p>
 <p>Files on FPP: settings <code>media/config/plugin.fpp-plugin-hepta-sync.json</code>, log <code>media/logs/hepta-sync.log</code>.</p>"""),
         ("timing", "Timing nudge", """<p>If <b>every</b> phone is ahead of or behind the lights by the same amount, it's the show side: raise <b>Timing nudge</b> (ms) in the plugin to make phones play later, lower it to make them earlier. If only some phones are off, it's those phones' speakers: they should use the car/Bluetooth setting on the player.</p>"""),
         ("other", "Other players", """<p>xSchedule, Light-O-Rama, timecode (MTC/LTC) and a cloud player for drone and fireworks shows are in development. See <a href="/xlights/sync/downloads/">Downloads</a>.</p>"""),
@@ -433,7 +434,13 @@ hs.addEventListener("show", e =&gt; render(e.detail));     // name, playlist, up
 hs.addEventListener("state", e =&gt; status(e.detail));    // mode, errorMs, delayMs
 button.onclick = () =&gt; hs.start();                       // must run from a tap
 hs.setDelay(180);                                        // ms, for car/Bluetooth</code></pre>"""),
-        ("stats", "Dashboard & statistics", """<p>The <a href="/xlights/dashboard/">show dashboard</a> (sign in with your show key) shows listeners now, tonight's peak and phones, phones all season, your biggest crowd, hours listened, a two-week audience chart, whether FPP is connected, now playing, and which songs are uploaded. Phones are counted by a random code stored on the phone, never by name or location.</p>"""),
+        ("stats", "Dashboard & statistics", """<p>The <a href="/xlights/dashboard/">show dashboard</a> (sign in with your show key) has:</p>
+<ul><li><b>Display</b>: photo, live listeners, connection, car &amp; Bluetooth settings, location and coverage radius, public/private, and a 4-character display code visitors can type at <a href="/xlights/listen/">sevans.io/xlights/listen</a>.</li>
+<li><b>Track info</b>: the title, artist and album art listeners see, with matches from the MusicBrainz music database filling in what your files are missing.</li>
+<li><b>Devices</b>: the show player's version, timing, clock and last report.</li>
+<li><b>Viewer stats</b>: listens (counted once a phone has heard 60 seconds), listening time, songs played, busiest hours and device types, with CSV export.</li>
+<li><b>Usage &amp; limits</b>, <b>Yard signs</b> and <b>Settings</b> (light or dark).</li></ul>
+<p>Phones are counted by a random code stored on the phone, never by name or location.</p>"""),
     ]),
     ("Reference", [
         ("api", "API", """<p>All paths are under your Hepta Sync server (here <code>https://sevans.io/xlights</code>). Owner calls send <code>Authorization: Bearer &lt;show key&gt;</code>.</p>
@@ -509,9 +516,10 @@ DOWNLOADS = f"""
   <div class="card"><div>
     <h3>FPP plugin <span class="badge ok">Available</span></h3>
     <p>Connects Falcon Player to Hepta Sync: timing, song uploads, playlist and show times. Python 3 standard library only; nothing to compile.</p>
-    <ol><li>Unzip and copy <code>fpp-plugin-hepta-sync</code> into <code>/home/fpp/media/plugins/</code>.</li><li>Run <code>scripts/fpp_install.sh</code> once, then open Content Setup › Hepta Sync.</li></ol>
-    <div class="meta">Version 2026.12.06 · FPP 6 and newer (Raspberry Pi, BeagleBone, Docker) · <a href="{B}/docs/#fpp">Docs</a></div>
-  </div><a class="btn p" href="{B}/downloads/fpp-plugin-hepta-sync.zip" download>Download .zip</a></div>
+    <ol><li>FPP › <b>Content Setup › Plugin Manager</b>: paste the address below into the box at the top, load it, and press <b>Install</b>.</li><li>Open <b>Content Setup › Hepta Sync</b> and paste your show key.</li></ol>
+    <pre style="margin-top:12px"><code>https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json</code></pre>
+    <div class="meta">FPP 6 and newer (Raspberry Pi, BeagleBone, Docker) · updates arrive in the Plugin Manager · <a href="https://github.com/sevanstechnology/fpp-plugin-hepta-sync">Source on GitHub</a> · <a href="{B}/docs/#fpp">Docs</a> · no Plugin Manager? <a href="{B}/downloads/fpp-plugin-hepta-sync.zip" download>download the .zip</a></div>
+  </div><a class="btn p" href="https://github.com/sevanstechnology/fpp-plugin-hepta-sync">View on GitHub</a></div>
 
   <div class="card"><div>
     <h3>Player for your website <span class="badge ok">Available</span></h3>

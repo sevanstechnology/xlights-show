@@ -8,7 +8,14 @@
 //   POST /xlights/api/show/<show>/info            FPP: playlist, up next, next show time               (key)
 //   PUT  /xlights/api/show/<show>/media/<file>    FPP: upload a song                                    (key)
 //   GET  /xlights/api/show/<show>/media/<file>    phones: download a song
-//   GET  /xlights/api/show/<show>/stats           listeners now, peaks, unique devices per night       (key)
+//   GET  /xlights/api/show/<show>/stats           sessions, nights, hours, devices, activity            (key)
+//   GET  /xlights/api/show/<show>/art/<file>      album art (yours, the file's own, or a matched cover)
+//   PUT  /xlights/api/show/<show>/art/<file>      FPP: the file's embedded art; dashboard: replacement   (key)
+//   GET/PUT /xlights/api/show/<show>/photo        the display photo shown to visitors
+//   GET/POST /xlights/api/show/<show>/display     display details: name, hours, location, code...       (POST: key)
+//   GET/POST /xlights/api/show/<show>/tracks      track titles/art edits and matches                     (key)
+//   GET  /xlights/api/code/<CODE>                 4-character display code -> show page
+//   GET  /xlights/api/nearby?lat=&lng=            public shows whose area covers this spot
 //
 // The key is the same one FPP already uses for /xlights/show/api/update: only its SHA-256 is kept here
 // (UPDATE_KEY_SHA256 in wrangler.jsonc). Songs are stored in the SHOW_KV namespace in 20 MB pieces (95 MB per song max).
@@ -26,6 +33,9 @@ const DEMO_FILE = "hepta-sync-demo.wav";
 const DEMO_ASSET = "/xlights/sync/demo/hepta-sync-demo.wav";
 const DEMO_TIMELINE = { status: "playing", file: DEMO_FILE, title: "Hepta Sync demo beat", artist: "Sevans Technology", duration: 32,
   posMs: 0, atMs: Date.UTC(2026, 0, 1), rate: 1, loop: true, seq: 1 };
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
@@ -75,6 +85,14 @@ export async function handleSync(request, env) {
     return new Response(`{"t":${t}}`, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
 
+  // 4-character display code and "shows near me": this site runs one show, so ask it
+  const cm = p.match(/^\/xlights\/api\/code\/([A-Za-z0-9]{4})$/);
+  if ((cm || p === "/xlights/api/nearby") && env.SYNC_SHOW) {
+    const show = env.SHOWS.get(env.SHOWS.idFromName(env.SYNC_SHOW));
+    const q = cm ? `code=${cm[1].toUpperCase()}` : url.search.slice(1);
+    return show.fetch(new Request(`https://show/lookup?${q}`, { headers: { "X-Hepta-Show": env.SYNC_SHOW } }));
+  }
+
   const m = p.match(/^\/xlights\/api\/show\/([a-z0-9-]+)(\/.*)?$/);
   if (!m) return err(404, "not found");
   const slug = m[1], rest = m[2] || "/";
@@ -99,10 +117,24 @@ export async function handleSync(request, env) {
     } while (cursor);
     return json({ files });
   }
-  const mm = rest.match(/^\/media\/(.+)$/);
-  if (mm) return media(request, env, slug, cleanMediaName(mm[1]));
-
   const show = env.SHOWS.get(env.SHOWS.idFromName(slug));
+  // internal calls to the show object carry only the owner's key (never the upload's own headers)
+  const toShow = (path, init = {}) => {
+    const h = new Headers({ "Content-Type": "application/json", Authorization: request.headers.get("Authorization") || "" });
+    h.set("X-Hepta-Show", slug);
+    return show.fetch(new Request(`https://show${path}`, { method: init.method || "GET", headers: h, body: init.body }));
+  };
+  const mm = rest.match(/^\/media\/(.+)$/);
+  if (mm) {
+    const name = cleanMediaName(mm[1]);
+    const res = await media(request, env, slug, name);
+    if (request.method === "PUT" && res.ok) await toShow("/event", { method: "POST", body: JSON.stringify({ kind: "upload", text: `Uploaded ${name}` }) });
+    return res;
+  }
+  const am = rest.match(/^\/art\/(.+)$/);
+  if (am) return art(request, env, slug, cleanMediaName(am[1]));
+  if (rest === "/photo") return photo(request, env, slug, toShow);
+
   const fwd = new URL(request.url);
   fwd.pathname = rest;
   const h = new Headers(request.headers);
@@ -216,38 +248,149 @@ async function media(request, env, slug, name) {
   return new Response(readable, { status, headers: h });
 }
 
+
+async function readImage(request) {
+  const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (!IMAGE_TYPES.includes(type)) return { error: err(415, "PNG, JPEG or WebP only") };
+  const len = parseInt(request.headers.get("Content-Length") || "0", 10);
+  if (len > MAX_IMAGE_BYTES) return { error: err(413, "image too large (5 MB max)") };
+  const buf = await request.arrayBuffer();
+  if (!buf.byteLength || buf.byteLength > MAX_IMAGE_BYTES) return { error: err(413, "image empty or too large (5 MB max)") };
+  return { buf, type };
+}
+function imageResponse(obj, maxAge = 300) {
+  return new Response(obj.value, { headers: { "Content-Type": obj.metadata?.type || "image/jpeg", "Cache-Control": `public, max-age=${maxAge}`, "X-Content-Type-Options": "nosniff" } });
+}
+
+// album art, best first: the owner's replacement, the art inside the file (sent by FPP), then a matched cover
+async function art(request, env, slug, name) {
+  if (!name) return err(400, "bad file name");
+  const k = (kind) => `sync-art:${kind}:${slug}/${name}`;
+  if (request.method === "PUT" || request.method === "DELETE") {
+    if (!(await keyOk(request, env))) return err(401, "show key required");
+    const kind = new URL(request.url).searchParams.get("from") === "file" ? "file" : "custom";
+    if (request.method === "DELETE") { await env.SHOW_KV.delete(k(kind)); return json({ ok: true }); }
+    const img = await readImage(request);
+    if (img.error) return img.error;
+    await env.SHOW_KV.put(k(kind), img.buf, { metadata: { type: img.type, size: img.buf.byteLength, uploaded: Date.now() } });
+    return json({ ok: true, kind });
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") return err(405, "GET, PUT or DELETE");
+  if (await env.SHOW_KV.get(k("hidden"), { cacheTtl: 60 })) return err(404, "art hidden");
+  const which = new URL(request.url).searchParams.get("only");
+  for (const kind of which ? [which] : ["custom", "file"]) {
+    const obj = await env.SHOW_KV.getWithMetadata(k(kind), { type: "arrayBuffer", cacheTtl: 300 });
+    if (obj.value) return imageResponse(obj);
+  }
+  if (which && which !== "match") return err(404, "no art");
+  const matched = await env.SHOW_KV.get(k("match"), { cacheTtl: 300 });
+  if (matched && /^https:\/\/coverartarchive\.org\//.test(matched)) {
+    const r = await fetch(matched, { cf: { cacheTtl: 86400, cacheEverything: true } });
+    if (r.ok) return new Response(r.body, { headers: { "Content-Type": r.headers.get("Content-Type") || "image/jpeg", "Cache-Control": "public, max-age=3600" } });
+  }
+  return err(404, "no art");
+}
+
+async function photo(request, env, slug, toShow) {
+  const key = `sync-photo:${slug}`;
+  if (request.method === "PUT") {
+    if (!(await keyOk(request, env))) return err(401, "show key required");
+    const img = await readImage(request);
+    if (img.error) return img.error;
+    await env.SHOW_KV.put(key, img.buf, { metadata: { type: img.type, uploaded: Date.now() } });
+    await toShow("/display", { method: "POST", body: JSON.stringify({ photo: Date.now() }) });
+    return json({ ok: true });
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") return err(405, "GET or PUT");
+  const obj = await env.SHOW_KV.getWithMetadata(key, { type: "arrayBuffer", cacheTtl: 300 });
+  return obj.value ? imageResponse(obj, 600) : err(404, "no photo");
+}
+
 // ======================================================================================
-// Show: the live timeline, show info, listener sockets and stats. WebSocket hibernation keeps
-// idle listeners free.
+// Show: the live timeline, display settings, tracks, listener sockets, stats and activity.
+// WebSocket hibernation keeps idle listeners free; an alarm notices when FPP goes quiet.
 // ======================================================================================
+const OFFLINE_MS = 45000;
+const clipText = (s, n = 120) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+const looksLikeFileName = (title, file) => !title || title === file.replace(/\.[^.]+$/, "");
+// "06 - 999 Happy Haunts.mp3" -> "999 Happy Haunts"
+const titleFromFile = (file) => file.replace(/\.[^.]+$/, "").replace(/^\s*\d{1,3}\s*[-._)]\s*/, "").replace(/_/g, " ").trim();
+
 export class Show {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
+    this.tz = env.SYNC_TZ || "America/Los_Angeles";
     ctx.blockConcurrencyWhile(async () => {
-      const got = await ctx.storage.get(["timeline", "info", "stats"]);
+      const got = await ctx.storage.get(["timeline", "info", "stats", "display", "events"]);
       this.timeline = got.get("timeline") || { status: "idle", seq: 0 };
       this.info = got.get("info") || { playlist: [], showTimes: [] };
-      this.stats = got.get("stats") || { peak: 0, peakAt: 0, sessions: 0, uniques: 0, listenMs: 0, nights: {} };
+      this.stats = got.get("stats") || {};
+      this.display = got.get("display") || {};
+      this.events = got.get("events") || [];
+      const s = this.stats;
+      for (const k of ["peak", "peakAt", "sessions", "uniques", "listenMs", "heard", "songs", "limitHits"]) s[k] = s[k] || 0;
+      s.nights = s.nights || {}; s.hours = s.hours || {}; s.platforms = s.platforms || {};
     });
-    // heartbeat pings are answered without waking the object
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"hb"}', '{"type":"hb"}'));
   }
 
+  // ---------- helpers ----------
   listeners() { return this.ctx.getWebSockets("listener").length; }
+  maxListeners() { return Number(this.env.SYNC_MAX_LISTENERS) || 2000; }
+  local(ts = Date.now()) {
+    const P = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: this.tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ts)).map((x) => [x.type, x.value]));
+    return { date: `${P.year}-${P.month}-${P.day}`, hour: +P.hour };
+  }
+  // shows run past midnight, so a "night" starts at 6 AM local time
+  night(ts = Date.now()) { return this.local(ts - 6 * 3600e3).date; }
+  nightStats(n = this.night()) {
+    const N = this.stats.nights;
+    N[n] = N[n] || { sessions: 0, heard: 0, peak: 0, devices: 0, songs: 0, listenMs: 0 };
+    return N[n];
+  }
+  async saveStats() {
+    const keys = Object.keys(this.stats.nights).sort();
+    while (keys.length > 400) delete this.stats.nights[keys.shift()];
+    await this.ctx.storage.put("stats", this.stats);
+  }
+  async event(kind, text) {
+    this.events.unshift({ t: Date.now(), kind, text: clipText(text, 160) });
+    this.events.length = Math.min(this.events.length, 60);
+    await this.ctx.storage.put("events", this.events);
+  }
+  online() { return !!this.timeline.updated && Date.now() - this.timeline.updated < OFFLINE_MS; }
 
-  // the owner's title/artist edits (dashboard > Tracks) win over the file's own tags
+  // what listeners see for a song: your edits, then the file's tags, then a matched recording (if allowed)
   named(x) {
     if (!x || !x.file) return x;
-    const o = (this.info.overrides || {})[x.file];
-    return o ? { ...x, title: o.title || x.title, artist: o.artist || x.artist } : x;
+    const o = (this.info.overrides || {})[x.file] || {};
+    const mt = this.display.autofill === false ? null : (this.info.matches || {})[x.file];
+    const useMatch = mt && mt.status !== "none";
+    let title = o.title || (!looksLikeFileName(x.title, x.file) ? x.title : "") || (useMatch && mt.title) || titleFromFile(x.file);
+    let artist = o.artist || x.artist || (useMatch && mt.artist) || "";
+    return { ...x, title, artist };
+  }
+
+  publicDisplay() {
+    const d = this.display;
+    return {
+      name: d.name || this.info.name || this.env.SYNC_SHOW_NAME || "Light show",
+      description: d.description || "",
+      hours: d.hours || "",
+      address: d.address || this.info.address || "",
+      photo: d.photo ? `photo?v=${d.photo}` : "",
+      public: d.public !== false,
+      page: d.page || "/xlights/",
+      presets: d.presets !== false,
+    };
   }
 
   publicInfo(slug) {
+    const d = this.publicDisplay();
     return {
       slug,
-      name: this.info.name || this.env.SYNC_SHOW_NAME || "Light show",
-      address: this.info.address || "",
+      ...d,
       message: this.info.message || "",
       links: this.info.links || [],
       timeline: this.named(this.timeline),
@@ -255,9 +398,9 @@ export class Show {
       upNext: this.named(this.info.upNext || null),
       showTimes: this.info.showTimes || [],
       nextShow: this.info.nextShow || null,
-      sourceOnline: !!this.timeline.updated && Date.now() - this.timeline.updated < 45000,
+      sourceOnline: this.online(),
       listeners: this.listeners(),
-      full: this.listeners() >= (Number(this.env.SYNC_MAX_LISTENERS) || 2000),
+      full: this.listeners() >= this.maxListeners(),
       t: Date.now(),
     };
   }
@@ -269,51 +412,77 @@ export class Show {
     }
   }
 
+  // ---------- requests ----------
   async fetch(request) {
     const url = new URL(request.url);
     const p = url.pathname;
     const slug = request.headers.get("X-Hepta-Show") || "";
+    const owner = () => keyOk(request, this.env);
     if (slug === DEMO_SLUG) {
       this.timeline = { ...DEMO_TIMELINE, updated: Date.now() };
       this.info = { name: "Hear the sync", playlist: [{ file: DEMO_FILE, title: DEMO_TIMELINE.title, artist: DEMO_TIMELINE.artist, duration: 32 }], showTimes: [] };
+      this.display = { name: "Hear the sync", public: false };
     }
 
     if (p === "/" && request.method === "GET") return json(this.publicInfo(slug));
 
+    // 4-character code / nearby lookups (single-show site)
+    if (p === "/lookup") {
+      const d = this.publicDisplay();
+      const code = url.searchParams.get("code");
+      if (code) {
+        if (!this.display.code || code.toUpperCase() !== this.display.code) return err(404, "no show with that code");
+        return json({ slug, name: d.name, page: d.page });
+      }
+      const lat = +url.searchParams.get("lat"), lng = +url.searchParams.get("lng");
+      const dd = this.display;
+      if (!isFinite(lat) || !isFinite(lng) || !d.public || !isFinite(dd.lat) || !isFinite(dd.lng) || dd.lat === null) return json({ shows: [] });
+      const R = 6371000, rad = (x) => (x * Math.PI) / 180;
+      const a = Math.sin(rad(lat - dd.lat) / 2) ** 2 + Math.cos(rad(dd.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - dd.lng) / 2) ** 2;
+      const m = 2 * R * Math.asin(Math.sqrt(a));
+      const radius = Number(dd.radiusM) || 805;
+      return json({ shows: m <= radius + 150 ? [{ slug, name: d.name, page: d.page, meters: Math.round(m), onNow: this.online() && this.timeline.status === "playing" }] : [] });
+    }
+
     if (p === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return err(426, "websocket only");
-      if (this.listeners() >= (Number(this.env.SYNC_MAX_LISTENERS) || 2000)) return err(503, "the show is at its listener limit");
+      if (this.listeners() >= this.maxListeners()) {
+        this.stats.limitHits++; this.stats.lastLimitHit = Date.now();
+        await this.saveStats();
+        await this.event("limit", `Listener limit reached (${this.maxListeners()} at once)`);
+        return err(503, "the show is at its listener limit");
+      }
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
       this.ctx.acceptWebSocket(server, ["listener"]);
       const device = (url.searchParams.get("d") || "").replace(/[^a-f0-9]/g, "").slice(0, 40);
-      server.serializeAttachment({ joined: Date.now(), device });
+      const platform = ["ios", "android", "desktop", "other"].includes(url.searchParams.get("p")) ? url.searchParams.get("p") : "other";
+      server.serializeAttachment({ joined: Date.now(), device, platform });
       await this.onJoin(device);
       server.send(JSON.stringify({ type: "hello", show: this.publicInfo(slug) }));
       return new Response(null, { status: 101, webSocket: client });
     }
 
+    // ---- from FPP ----
     if (p === "/state" && request.method === "POST") {
-      if (!(await keyOk(request, this.env))) return err(401, "show key required");
+      if (!(await owner())) return err(401, "show key required");
       const b = await request.json().catch(() => null);
       if (!b) return err(400, "json body required");
       const now = Date.now();
+      const wasOnline = this.online();
       const status = ["playing", "paused", "idle"].includes(b.status) ? b.status : "idle";
       const prev = this.timeline;
       const next = {
         status,
         file: status === "idle" ? "" : cleanMediaName(b.file || ""),
-        title: String(b.title || "").slice(0, 120),
-        artist: String(b.artist || "").slice(0, 120),
+        title: clipText(b.title), artist: clipText(b.artist),
         duration: Number(b.duration) || 0,
         posMs: Math.max(0, Number(b.posMs) || 0),
-        // when (on the shared clock) that position was true; trusted within reason
         atMs: Math.abs((Number(b.atMs) || now) - now) < 30000 ? Number(b.atMs) : now,
-        rate: 1,
-        updated: now,
-        seq: (prev.seq || 0) + 1,
+        rate: 1, updated: now, seq: (prev.seq || 0) + 1,
       };
-      // a heartbeat that agrees with what phones already have only refreshes "updated"
+      if (!wasOnline) { await this.event("online", "Show player connected"); this.offlineNoted = false; }
+      await this.ctx.storage.setAlarm(now + OFFLINE_MS + 5000);
       const predicted = prev.status === "playing" ? prev.posMs + (next.atMs - prev.atMs) : prev.posMs;
       if (prev.status === next.status && prev.file === next.file && Math.abs(predicted - next.posMs) < 12 && !b.force) {
         this.timeline.updated = now;
@@ -322,97 +491,199 @@ export class Show {
       }
       this.timeline = next;
       await this.ctx.storage.put("timeline", next);
-      if (next.status === "playing" && next.file && (prev.file !== next.file || prev.status === "idle")) this.countSong();
+      if (next.status === "playing" && next.file && (prev.file !== next.file || prev.status === "idle")) await this.countSong(next.file);
       this.broadcast({ type: "timeline", timeline: this.named(next) });
       return json({ ok: true, changed: true, listeners: this.listeners() });
     }
 
     if (p === "/info" && request.method === "POST") {
-      if (!(await keyOk(request, this.env))) return err(401, "show key required");
+      if (!(await owner())) return err(401, "show key required");
       const b = await request.json().catch(() => ({}));
-      const clip = (s, n = 120) => String(s || "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
-      const song = (x) => ({ file: cleanMediaName(x.file || ""), title: clip(x.title), artist: clip(x.artist), duration: Number(x.duration) || 0 });
+      const song = (x) => ({ file: cleanMediaName(x.file || ""), title: clipText(x.title), artist: clipText(x.artist), duration: Number(x.duration) || 0 });
       const I = this.info;
-      if (Array.isArray(b.playlist)) I.playlist = b.playlist.slice(0, 200).map(song);
+      if (Array.isArray(b.playlist)) {
+        I.playlist = b.playlist.slice(0, 300).map(song);
+        I.firstSeen = I.firstSeen || {};
+        I.known = I.known || {};
+        for (const x of I.playlist) {
+          if (!I.firstSeen[x.file]) I.firstSeen[x.file] = Date.now();
+          I.known[x.file] = { title: x.title, artist: x.artist, duration: x.duration };
+        }
+      }
       if ("upNext" in b) I.upNext = b.upNext ? song(b.upNext) : null;
-      if (Array.isArray(b.showTimes)) I.showTimes = b.showTimes.slice(0, 30).map((s) => clip(s, 80));
-      if ("nextShow" in b) I.nextShow = b.nextShow ? { start: Number(b.nextShow.start) || 0, label: clip(b.nextShow.label, 80) } : null;
-      if ("message" in b) I.message = clip(b.message, 400);
-      if ("address" in b) I.address = clip(b.address, 160);
-      if (b.name) I.name = clip(b.name, 80);
-      // details about the show player, for the owner's dashboard only
+      if (Array.isArray(b.showTimes)) I.showTimes = b.showTimes.slice(0, 30).map((x) => clipText(x, 80));
+      if ("nextShow" in b) I.nextShow = b.nextShow ? { start: Number(b.nextShow.start) || 0, label: clipText(b.nextShow.label, 80) } : null;
+      if ("message" in b) I.message = clipText(b.message, 400);
+      if ("address" in b) I.address = clipText(b.address, 160);
+      if (b.name) I.name = clipText(b.name, 80);
       if (b.source && typeof b.source === "object") {
         const src = {};
-        for (const k of ["fpp", "platform", "host", "plugin", "timing", "resolution"]) src[k] = clip(b.source[k], 80);
+        for (const k of ["fpp", "platform", "host", "plugin", "timing", "resolution"]) src[k] = clipText(b.source[k], 80);
         for (const k of ["offsetMs", "clockRttMs"]) src[k] = Number(b.source[k]) || 0;
         I.source = { ...src, seen: Date.now() };
       }
-      if (Array.isArray(b.links)) I.links = b.links.slice(0, 6).map((l) => ({ label: clip(l.label, 40), url: /^https:\/\//.test(l.url || "") ? clip(l.url, 300) : "" })).filter((l) => l.url);
+      if (Array.isArray(b.links)) I.links = b.links.slice(0, 6).map((l) => ({ label: clipText(l.label, 40), url: /^https:\/\//.test(l.url || "") ? clipText(l.url, 300) : "" })).filter((l) => l.url);
+      // the plugin's location fills in the display's until the owner sets one in the dashboard
+      if (isFinite(b.lat) && isFinite(b.lng) && b.lat !== null && !isFinite(this.display.lat)) {
+        this.display.lat = Number(b.lat); this.display.lng = Number(b.lng);
+        await this.ctx.storage.put("display", this.display);
+      }
       await this.ctx.storage.put("info", I);
       this.broadcast({ type: "info", show: this.publicInfo(slug) });
       return json({ ok: true });
     }
 
-    if (p === "/stats" && request.method === "GET") {
-      if (!(await keyOk(request, this.env))) return err(401, "show key required");
-      return json({ ...this.stats, listeningNow: this.listeners(), maxListeners: Number(this.env.SYNC_MAX_LISTENERS) || 2000,
-        source: this.info.source || null, timelineUpdated: this.timeline.updated || 0 });
+    if (p === "/event" && request.method === "POST") {
+      if (!(await owner())) return err(401, "show key required");
+      const b = await request.json().catch(() => ({}));
+      await this.event(clipText(b.kind, 20) || "note", b.text);
+      return json({ ok: true });
     }
 
-    // owner: track titles and artists shown to listeners
-    if (p === "/tracks") {
-      if (!(await keyOk(request, this.env))) return err(401, "show key required");
+    // ---- owner dashboard ----
+    if (p === "/display") {
+      if (request.method === "GET") return json({ ...this.publicDisplay(), ...(await owner() ? { code: this.display.code || "", lat: this.display.lat ?? null, lng: this.display.lng ?? null, radiusM: this.display.radiusM || 805, autofill: this.display.autofill !== false } : {}) });
+      if (request.method !== "POST") return err(405, "GET or POST");
+      if (!(await owner())) return err(401, "show key required");
+      const b = await request.json().catch(() => ({}));
+      const D = this.display;
+      for (const [k, n] of [["name", 80], ["description", 400], ["hours", 80], ["address", 200]]) if (k in b) D[k] = clipText(b[k], n);
+      if ("page" in b) D.page = /^(\/[\w\-./]*|https:\/\/[^\s"]+)$/.test(b.page || "") ? clipText(b.page, 300) : "/xlights/";
+      if ("lat" in b) D.lat = isFinite(b.lat) && b.lat !== null && b.lat !== "" ? Math.max(-90, Math.min(90, +b.lat)) : null;
+      if ("lng" in b) D.lng = isFinite(b.lng) && b.lng !== null && b.lng !== "" ? Math.max(-180, Math.min(180, +b.lng)) : null;
+      if ("radiusM" in b) D.radiusM = Math.max(100, Math.min(8000, Number(b.radiusM) || 805));
+      for (const k of ["public", "autofill", "presets"]) if (k in b) D[k] = !!b[k];
+      if ("photo" in b) D.photo = Number(b.photo) || 0;
+      if (b.code === "new") {
+        const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        D.code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (x) => A[x % A.length]).join("");
+      } else if (b.code === "") D.code = "";
+      await this.ctx.storage.put("display", D);
+      await this.event("display", "Display details updated");
+      this.broadcast({ type: "info", show: this.publicInfo(slug) });
+      return json({ ok: true, display: { ...this.publicDisplay(), code: D.code || "", lat: D.lat ?? null, lng: D.lng ?? null, radiusM: D.radiusM || 805, autofill: D.autofill !== false } });
+    }
+
+    if (p === "/stats") {
+      if (!(await owner())) return err(401, "show key required");
+      if (request.method === "POST" && url.searchParams.get("reset") === "1") {
+        this.stats = { peak: 0, peakAt: 0, sessions: 0, uniques: 0, listenMs: 0, heard: 0, songs: 0, limitHits: 0, nights: {}, hours: {}, platforms: {} };
+        await this.saveStats();
+        await this.event("reset", "Viewer statistics reset");
+      }
+      return json({ ...this.stats, listeningNow: this.listeners(), maxListeners: this.maxListeners(), tonight: this.night(),
+        source: this.info.source || null, timelineUpdated: this.timeline.updated || 0, online: this.online(), events: this.events });
+    }
+
+    if (p === "/tracks" || p === "/tracks/match") {
+      if (!(await owner())) return err(401, "show key required");
       const I = this.info;
-      I.overrides = I.overrides || {};
+      I.overrides = I.overrides || {}; I.matches = I.matches || {};
       if (request.method === "POST") {
         const b = await request.json().catch(() => ({}));
         const file = cleanMediaName(b.file || "");
         if (!file) return err(400, "file required");
-        const clip = (v) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 120);
-        const title = clip(b.title), artist = clip(b.artist);
-        if (title || artist) I.overrides[file] = { title, artist };
-        else delete I.overrides[file];
+        if (p === "/tracks/match") {
+          I.matches[file] = await this.match(file, slug);
+        } else if (b.reset) {
+          delete I.overrides[file];
+          await this.env.SHOW_KV.delete(`sync-art:custom:${slug}/${file}`);
+          await this.env.SHOW_KV.delete(`sync-art:hidden:${slug}/${file}`);
+        } else {
+          const o = { ...(I.overrides[file] || {}) };
+          if ("title" in b) o.title = clipText(b.title);
+          if ("artist" in b) o.artist = clipText(b.artist);
+          if ("art" in b) {
+            o.art = b.art === "hide" ? "hide" : b.art === "custom" ? "custom" : "";
+            if (o.art === "hide") await this.env.SHOW_KV.put(`sync-art:hidden:${slug}/${file}`, "1");
+            else await this.env.SHOW_KV.delete(`sync-art:hidden:${slug}/${file}`);
+          }
+          if (!o.title && !o.artist && !o.art) delete I.overrides[file]; else I.overrides[file] = o;
+        }
         await this.ctx.storage.put("info", I);
         this.broadcast({ type: "info", show: this.publicInfo(slug) });
+        if (p === "/tracks/match") return json({ file, match: I.matches[file] });
       }
-      return json({ overrides: I.overrides, playlist: I.playlist || [] });
+      return json({ overrides: I.overrides, matches: I.matches, playlist: I.playlist || [], known: I.known || {}, firstSeen: I.firstSeen || {}, autofill: this.display.autofill !== false });
     }
 
     return err(404, "not found");
   }
 
-  async countSong() {
+  // look a song up on MusicBrainz (open music database) and remember the best recording and its cover
+  async match(file, slug) {
+    const known = (this.info.known || {})[file] || {};
+    const title = (!looksLikeFileName(known.title, file) && known.title) || titleFromFile(file);
+    const artist = known.artist || "";
+    const q = artist ? `recording:"${title.replace(/"/g, "")}" AND artist:"${artist.replace(/"/g, "")}"` : `recording:"${title.replace(/"/g, "")}"`;
+    const ua = { "User-Agent": "HeptaSync/2026.12 ( https://sevans.io/xlights/sync/ )", Accept: "application/json" };
+    const out = { status: "none", checked: Date.now(), title: "", artist: "", score: 0, found: 0 };
+    try {
+      const r = await fetch(`https://musicbrainz.org/ws/2/recording?fmt=json&limit=5&query=${encodeURIComponent(q)}`, { headers: ua });
+      if (!r.ok) return { ...out, status: "error" };
+      const j = await r.json();
+      const recs = j.recordings || [];
+      out.found = recs.length;
+      const best = recs[0];
+      if (!best || best.score < 70) return out;
+      out.title = clipText(best.title);
+      out.artist = clipText((best["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""));
+      out.score = best.score;
+      const same = best.title.toLowerCase().replace(/\W/g, "") === title.toLowerCase().replace(/\W/g, "");
+      out.status = best.score >= 95 && same ? "matched" : "partial";
+      const len = best.length ? best.length / 1000 : 0;
+      if (len && known.duration) out.coverage = Math.min(100, Math.round((Math.min(len, known.duration) / Math.max(len, known.duration)) * 100));
+      // cover art from the Cover Art Archive, first release that has one
+      for (const rel of (best.releases || []).slice(0, 4)) {
+        const c = await fetch(`https://coverartarchive.org/release/${rel.id}/front-250`, { method: "HEAD", redirect: "manual" });
+        if (c.status >= 200 && c.status < 400) {
+          out.art = `https://coverartarchive.org/release/${rel.id}/front-250`;
+          await this.env.SHOW_KV.put(`sync-art:match:${slug}/${file}`, out.art);
+          break;
+        }
+      }
+    } catch (e) { out.status = "error"; }
+    return out;
+  }
+
+  async countSong(file) {
     const s = this.stats;
-    s.songs = (s.songs || 0) + 1;
-    const night = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
-    s.nights[night] = s.nights[night] || { sessions: 0, peak: 0, devices: 0 };
-    s.nights[night].songs = (s.nights[night].songs || 0) + 1;
-    await this.ctx.storage.put("stats", s);
+    s.songs++;
+    this.nightStats().songs = (this.nightStats().songs || 0) + 1;
+    await this.saveStats();
   }
 
   async onJoin(device) {
-    const s = this.stats;
-    s.sessions++;
-    const night = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10); // shows run past midnight
-    s.nights[night] = s.nights[night] || { sessions: 0, peak: 0, devices: 0 };
-    s.nights[night].sessions++;
+    const s = this.stats, n = this.nightStats(), night = this.night();
+    s.sessions++; n.sessions++;
     if (device) {
       if (!(await this.ctx.storage.get(`seen:${device}`))) { s.uniques++; await this.ctx.storage.put(`seen:${device}`, 1); }
       const nKey = `seen:${night}:${device}`;
-      if (!(await this.ctx.storage.get(nKey))) { s.nights[night].devices++; await this.ctx.storage.put(nKey, 1); }
+      if (!(await this.ctx.storage.get(nKey))) { n.devices++; await this.ctx.storage.put(nKey, 1); }
     }
     const now = this.listeners();
     if (now > s.peak) { s.peak = now; s.peakAt = Date.now(); }
-    if (now > s.nights[night].peak) s.nights[night].peak = now;
-    const keys = Object.keys(s.nights).sort();
-    while (keys.length > 60) delete s.nights[keys.shift()];
-    await this.ctx.storage.put("stats", s);
+    if (now > n.peak) n.peak = now;
+    await this.saveStats();
   }
 
   async webSocketMessage(ws, message) {
     let m;
     try { m = JSON.parse(message); } catch { return; }
     if (m.type === "sync") ws.send(JSON.stringify({ type: "timeline", timeline: this.named(this.timeline) }));
+    // a listen counts once a phone has heard 60 seconds of the show
+    if (m.type === "heard") {
+      const a = ws.deserializeAttachment() || {};
+      if (a.heard) return;
+      a.heard = Date.now();
+      ws.serializeAttachment(a);
+      const s = this.stats, n = this.nightStats(), h = this.local().hour;
+      s.heard++; n.heard = (n.heard || 0) + 1;
+      s.hours[h] = (s.hours[h] || 0) + 1;
+      s.platforms[a.platform || "other"] = (s.platforms[a.platform || "other"] || 0) + 1;
+      await this.saveStats();
+      await this.event("session", "Listen counted");
+    }
   }
   async webSocketClose(ws) { await this.onLeave(ws); }
   async webSocketError(ws) { await this.onLeave(ws); }
@@ -421,8 +692,17 @@ export class Show {
     if (a.joined && !a.counted) {
       a.counted = true;
       try { ws.serializeAttachment(a); } catch {}
-      this.stats.listenMs += Math.min(Date.now() - a.joined, 6 * 3600e3);
-      await this.ctx.storage.put("stats", this.stats);
+      const ms = Math.min(Date.now() - a.joined, 6 * 3600e3);
+      if (a.heard) { this.stats.listenMs += ms; this.nightStats().listenMs = (this.nightStats().listenMs || 0) + ms; }
+      await this.saveStats();
+    }
+  }
+
+  // FPP stopped reporting: note it once in the activity log
+  async alarm() {
+    if (!this.online() && this.timeline.updated && !this.offlineNoted) {
+      this.offlineNoted = true;
+      await this.event("offline", "Show player went offline");
     }
   }
 }

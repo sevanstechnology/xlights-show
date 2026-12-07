@@ -6,7 +6,8 @@ The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sy
 | Address | What |
 |---|---|
 | `/xlights/` | The show page (yard sign: `sevans.io/lights` → here; old `/xlights/show/` links redirect) |
-| `/xlights/dashboard/` | Show dashboard: listeners, nightly audience, FPP status, tracks (edit titles/artists), usage. Sign in with the show key. |
+| `/xlights/dashboard/` | Show dashboard (sign in with the show key) |
+| `/xlights/listen/` | Find a show: 4-character display code or shows near me |
 | `/xlights/sync/` | Hepta Sync product pages: how it works, hear the sync (two-phone demo), pricing, docs, downloads |
 | `/xlights/api/*` | Hepta Sync API (`src/hepta-sync.js`): clock, live timeline, songs, stats |
 | `/xlights/sdk/hepta-sync.js` | The player (`<hepta-sync-player show="blossom-time">`) and `HeptaSync` engine |
@@ -25,14 +26,18 @@ The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sy
   KV's free tier allows 1,000 writes a day and 1 GB, so upload the show's playlists rather than a whole music library.
 - **Demo:** `/xlights/api/show/demo` is a 32-second beat looping on the shared clock since 1 Jan 2026 (for *Hear the sync*).
 
-### FPP plugin (`fpp/fpp-plugin-hepta-sync/`)
-1. Copy the folder to `/home/fpp/media/plugins/` on FPP (or download the zip from `/xlights/sync/downloads/`),
-   then run `scripts/fpp_install.sh` once.
-2. FPP › Content Setup › **Hepta Sync**: server `https://sevans.io/xlights`, show `blossom-time`, and paste the key
-   from your copy of `sevans-show-sync.sh`. Save, then **Start / restart Hepta Sync**.
-3. For the tightest timing turn on MultiSync (Multicast). Set **Timing nudge** if every phone is early or late.
+### FPP plugin
+Lives in its own repo, **sevanstechnology/fpp-plugin-hepta-sync**, so FPP's Plugin Manager can install and update it:
+paste `https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json` into
+Content Setup › Plugin Manager, install, then paste the show key in Content Setup › Hepta Sync.
+The zip at `/xlights/sync/downloads/` is a copy for FPPs without the Plugin Manager: refresh it with
+`git -C ../fpp-plugin-hepta-sync archive --format=zip --prefix=fpp-plugin-hepta-sync/ -o $PWD/public/xlights/sync/downloads/fpp-plugin-hepta-sync.zip HEAD`.
 
-After changing the plugin, rebuild the download: `cd fpp && zip -qr ../public/xlights/sync/downloads/fpp-plugin-hepta-sync.zip fpp-plugin-hepta-sync`.
+### Dashboard (`/xlights/dashboard/`)
+Display (photo, details, location/radius, public, display code), Track info (titles, artists, album art,
+MusicBrainz matches), Devices, Viewer stats, Usage & limits, Billing, Yard signs, Settings; light and dark.
+Find-a-show page with the display code and "shows near me": `/xlights/listen/`.
+
 Product pages are generated: edit `tools/build-sync-pages.py`, then `python3 tools/build-sync-pages.py`.
 
 ## Edit the show page
