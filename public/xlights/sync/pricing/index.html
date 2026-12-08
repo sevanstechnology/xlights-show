@@ -13,6 +13,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<a class="showbar" href="/xlights/" id="liveBar"><span class="dot" id="liveDot"></span><span><b id="liveWord">Hear it for real:</b> Blossom Time Show, a Christmas light show running on Hepta Show Sync</span><span class="go">Listen →</span></a>
 <header class="hs"><div class="wrap"><nav aria-label="Hepta Show Sync">
   <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Show Sync <small>by Sevans Technology</small></a>
   <a class="l" href="/xlights/sync/how-it-works/">How it works</a><a class="l" href="/xlights/sync/hear-the-sync/">Hear the sync</a><a class="l" href="/xlights/sync/pricing/" aria-current=page>Pricing</a><a class="l" href="/xlights/sync/signs/">Yard signs</a><a class="l" href="/xlights/sync/docs/">Docs</a><a class="l" href="/xlights/sync/downloads/">Downloads</a>
@@ -96,6 +97,14 @@
   </div>
   <div class="legal">© 2026 Sevans Technology. Hepta Show Sync is a Sevans Technology product.</div>
 </div></footer>
+<script>
+  // the bar at the top says "Live now" while Blossom Time is playing
+  fetch("/xlights/api/show/blossom-time", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.live) return;
+    document.getElementById("liveBar").classList.add("on");
+    document.getElementById("liveWord").textContent = "Live now:";
+  }).catch(function () {});
+</script>
 
 </body>
 </html>

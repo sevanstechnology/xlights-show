@@ -112,6 +112,7 @@
   .playlist li i.bulb { flex: none; width: 10px; height: 14px; margin-left: -4px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); opacity: .85; animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
   .playlist li.playing i.bulb { animation: none; opacity: 1; box-shadow: 0 0 16px 5px var(--c); }
   .playlist li:hover { border-color: rgba(233,185,73,.35); }
+  .playlist li .req.listen { background: rgba(60,207,126,.14); border-color: rgba(60,207,126,.55); color: #c8f5db; }
   .story-card { display: flex; align-items: center; gap: 18px; max-width: 680px; margin: 30px auto 0; padding: 14px; border: 1px solid rgba(233,185,73,.35); border-radius: 16px; background: linear-gradient(135deg, rgba(233,185,73,.08), rgba(124,92,255,.08)); text-decoration: none; color: inherit; }
   .story-card:hover { border-color: var(--gold); }
   .story-card svg { width: 120px; flex: none; border-radius: 10px; }
@@ -178,7 +179,7 @@
       <p class="powered">No app needed. Music by <a href="/xlights/sync/">Hepta Show Sync</a>, in step with the lights.</p>
     </div>
     <p class="fm" data-fm data-show="blossom-time" hidden></p>
-    <div data-live-camera data-show="blossom-time" hidden></div>
+    <div data-live-camera data-show="blossom-time" data-camera="https://monitor.ui.com/1cba6780-0762-4605-bc86-d992b2de1e13" hidden></div>
   </div>
 </section>
 
@@ -320,7 +321,8 @@
     const inBlock = (x) => x.start <= x.end ? now >= x.start && now < x.end : now >= x.start || now < x.end;
     const inSeason = !(S.first && S.last) || (today >= S.first && today <= S.last);
     const current = inSeason ? sched.find(inBlock) : null;
-    const key = JSON.stringify([sched, songs, live && feed.on, live && feed.nowPlaying, current && current.start, hs && hs.requests]);
+    const player = $('hepta-sync-player'), listening = !!(player && player.hs && player.hs.listening);
+    const key = JSON.stringify([sched, songs, live && feed.on, live && feed.nowPlaying, current && current.start, hs && hs.requests, listening]);
     if (key === shown) return; shown = key;
 
     // schedule
@@ -343,7 +345,17 @@
       bulb.style.setProperty('--c', ['#ff4d5e', '#3ccf7e', '#E9B949', '#5ab0ff', '#b9a8ff'][k % 5]); bulb.style.setProperty('--d', ((k * 0.37) % 2.4).toFixed(2) + 's');
       li.append(bulb);
       if (x.artist) d.append(el('small', x.artist));
-      if (np && t === np) { li.className = 'playing'; b.append(el('em', 'Playing')); }
+      if (np && t === np) {
+        li.className = 'playing'; b.append(el('em', 'Playing'));
+        // not listening yet? one tap on the song that's playing starts the music on this phone
+        if (!listening && player && player.toggle) {
+          const lb = el('button', '🎧 Listen', 'req listen'); lb.type = 'button';
+          const go = () => { player.toggle(); player.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { shown = ''; render(feed); }, 800); };
+          lb.onclick = (e) => { e.stopPropagation(); go(); };
+          li.onclick = go; li.style.cursor = 'pointer'; li.title = 'Tap to listen on this phone';
+          li.append(lb);
+        }
+      }
       li.append(d);
       const queued = reqOpen && (hs.requests.queue || []).find((q) => q.title === t);
       if (queued) b.append(el('em', 'Requested'));

@@ -28,6 +28,7 @@ def page(path, title, desc, body, scripts=""):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<a class="showbar" href="/xlights/" id="liveBar"><span class="dot" id="liveDot"></span><span><b id="liveWord">Hear it for real:</b> Blossom Time Show, a Christmas light show running on Hepta Show Sync</span><span class="go">Listen →</span></a>
 <header class="hs"><div class="wrap"><nav aria-label="Hepta Show Sync">
   <a class="brand" href="{B}/"><img src="{B}/hepta-sync-mark.svg" alt="">Hepta Show Sync <small>by Sevans Technology</small></a>
   {nav}
@@ -46,6 +47,14 @@ def page(path, title, desc, body, scripts=""):
   </div>
   <div class="legal">© 2026 Sevans Technology. Hepta Show Sync is a Sevans Technology product.</div>
 </div></footer>
+<script>
+  // the bar at the top says "Live now" while Blossom Time is playing
+  fetch("/xlights/api/show/blossom-time", {{ cache: "no-store" }}).then(function (r) {{ return r.ok ? r.json() : null; }}).then(function (j) {{
+    if (!j || !j.live) return;
+    document.getElementById("liveBar").classList.add("on");
+    document.getElementById("liveWord").textContent = "Live now:";
+  }}).catch(function () {{}});
+</script>
 {scripts}
 </body>
 </html>
@@ -99,7 +108,7 @@ HOME = f"""
     <div class="eyebrow">Synchronized show audio</div>
     <h1>One show clock. Every phone.</h1>
     <p class="lede">Hepta Show Sync plays your soundtrack on your audience's own phones, locked to the lights. No FM transmitter, no speakers to haul, no app to install.</p>
-    <div class="cta"><a class="btn p" href="{B}/hear-the-sync/">Hear the sync</a><a class="btn s" href="{B}/how-it-works/">How it works</a></div>
+    <div class="cta"><a class="btn p" href="/xlights/">Listen to a live show</a><a class="btn s" href="{B}/hear-the-sync/">Hear the sync</a><a class="btn s" href="{B}/how-it-works/">How it works</a></div>
     <div class="facts">
       <div><b>±10–20 ms</b><span>typical match to your show</span></div>
       <div><b>0</b><span>extra hardware</span></div>

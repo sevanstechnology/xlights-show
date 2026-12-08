@@ -70,3 +70,14 @@ footer.hs a{color:var(--muted);text-decoration:none}footer.hs a:hover{color:var(
 footer.hs .legal{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:.82rem}
 @media (max-width:760px){footer.hs .cols{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.brand small,header.hs nav .btn.sm{display:none}}
+
+/* "Hear it for real" bar: links every product page to the Blossom Time show; turns red with "Live now" while it plays */
+.showbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;background:linear-gradient(90deg,rgba(124,92,255,.22),rgba(233,185,73,.16));color:var(--text);text-decoration:none;font-size:.9rem;text-align:center;border-bottom:1px solid var(--line)}
+.showbar .dot{width:8px;height:8px;border-radius:50%;background:#E9B949;flex:none}
+.showbar .go{font-weight:600;white-space:nowrap}
+.showbar:hover .go{text-decoration:underline}
+.showbar.on .dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.25);animation:sbp 1.6s infinite}
+.showbar.on b{color:#fca5a5}
+@keyframes sbp{50%{opacity:.4}}
+@media (max-width:600px){.showbar{font-size:.82rem}.showbar span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}}
+@media (prefers-reduced-motion:reduce){.showbar.on .dot{animation:none}}
