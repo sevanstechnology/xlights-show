@@ -7,7 +7,7 @@ import os, html
 ROOT = os.path.join(os.path.dirname(__file__), "..", "public", "xlights", "sync")
 B = "/xlights/sync"
 
-NAV = [("how-it-works/", "How it works"), ("hear-the-sync/", "Hear the sync"), ("pricing/", "Pricing"), ("docs/", "Docs"), ("downloads/", "Downloads")]
+NAV = [("how-it-works/", "How it works"), ("hear-the-sync/", "Hear the sync"), ("pricing/", "Pricing"), ("signs/", "Yard signs"), ("docs/", "Docs"), ("downloads/", "Downloads")]
 
 
 def page(path, title, desc, body, scripts=""):
@@ -40,7 +40,7 @@ def page(path, title, desc, body, scripts=""):
 <footer class="hs"><div class="wrap">
   <div class="cols">
     <div><b style="color:var(--text)">Hepta Show Sync</b><p style="margin:8px 0 0;max-width:34ch">Your show's soundtrack on the phones your audience already has, locked to the lights.</p></div>
-    <div><h4>Product</h4><ul><li><a href="{B}/how-it-works/">How it works</a></li><li><a href="{B}/hear-the-sync/">Hear the sync</a></li><li><a href="{B}/pricing/">Pricing</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="{B}/how-it-works/">How it works</a></li><li><a href="{B}/hear-the-sync/">Hear the sync</a></li><li><a href="{B}/pricing/">Pricing</a></li><li><a href="{B}/signs/">Yard signs</a></li></ul></div>
     <div><h4>Resources</h4><ul><li><a href="{B}/docs/">Docs</a></li><li><a href="{B}/downloads/">Downloads</a></li><li><a href="https://my.sevans.io/#/showsync">Your shows (my.sevans.io)</a></li><li><a href="/xlights/dashboard/">Show dashboard</a></li></ul></div>
     <div><h4>See it live</h4><ul><li><a href="/xlights/">Blossom Time Show</a></li><li><a href="https://sevans.io/">Sevans Technology</a></li><li><a href="https://sevans.io/privacy">Privacy</a></li></ul></div>
   </div>

@@ -34,6 +34,7 @@
   </div>
   <img class="photo" id="photo" alt="" hidden>
   <div class="card" id="player"><p id="missing" hidden>We couldn't find that show. Check the link or the code on the show's sign.</p></div>
+  <p id="fm" hidden></p>
   <p class="foot">Looking for another show? <a href="/xlights/listen/">Find a show near you</a></p>
 </main>
 <script src="/xlights/sdk/hepta-sync.js"></script>
@@ -50,6 +51,9 @@
     if (s.hours) { $("hours").textContent = s.hours; $("hours").hidden = false; }
     if (s.photo) { $("photo").src = `/xlights/api/show/${slug}/${s.photo}`; $("photo").hidden = false; }
     if (s.paused) { $("missing").textContent = "This show isn't taking listeners right now."; $("missing").hidden = false; return; }
+    // FM line (the live camera is only on the show's own page)
+    $("fm").setAttribute("data-fm", ""); $("fm").setAttribute("data-show", slug);
+    const x = document.createElement("script"); x.src = "/xlights/sdk/show-extras.js"; document.body.appendChild(x);
     const el = document.createElement("hepta-sync-player");
     el.setAttribute("show", slug);
     $("player").appendChild(el);

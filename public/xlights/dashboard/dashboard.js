@@ -246,6 +246,8 @@
           <div class="field"><label class="lbl" for="fName">Display name</label><input type="text" id="fName" maxlength="80" value="${esc(d.name || s.name)}"></div>
           <div class="field"><label class="lbl" for="fDesc">Description</label><textarea id="fDesc" maxlength="400">${esc(d.description || "")}</textarea></div>
           <div class="field"><label class="lbl" for="fHours">${I("clock", 'width="14" height="14" style="vertical-align:-2px"')} Display hours</label><input type="text" id="fHours" maxlength="80" placeholder="4PM - 11PM" value="${esc(d.hours || "")}"></div>
+          <div class="field"><label class="lbl" for="fFm">${I("music", 'width="14" height="14" style="vertical-align:-2px"')} FM station</label><input type="text" id="fFm" maxlength="12" inputmode="decimal" placeholder="e.g. 88.5" value="${esc((d.fm || "").replace(/ FM$/, ""))}"><div class="hint">If you also broadcast on an FM transmitter. Shown on your show page and yard signs.</div></div>
+          <div class="field"><label class="lbl" for="fCam">${I("display", 'width="14" height="14" style="vertical-align:-2px"')} Live camera link</label><input type="url" id="fCam" maxlength="300" placeholder="https://monitor.ui.com/..." value="${esc(d.camera || "")}"><div class="hint">A public camera page (UniFi Protect share link, YouTube live...). Visitors only see it while the show is playing.</div></div>
         </div>
         <div class="d-sec"><h3>${I("pin")} Location &amp; coverage</h3>
           <div class="field"><label class="lbl" for="fAddr">Display location</label>
@@ -282,7 +284,7 @@
       $("fSave").disabled = true;
       if (photo && !(await putImage("/photo", photo))) { $("fSave").disabled = false; return; }
       const ok = await saveDisplay({
-        name: $("fName").value, description: $("fDesc").value, hours: $("fHours").value, address: $("fAddr").value,
+        name: $("fName").value, description: $("fDesc").value, hours: $("fHours").value, address: $("fAddr").value, fm: $("fFm").value.trim(), camera: $("fCam").value.trim(),
         lat: $("fLat").value === "" ? null : +$("fLat").value, lng: $("fLng").value === "" ? null : +$("fLng").value,
         radiusM: +$("fRad").value, public: $("fPub").checked, page: $("fPage").value.trim() || showPage(),
       }, "Display saved");
@@ -602,7 +604,10 @@
     <div class="card"><h2>For other shows</h2><p class="muted" style="margin:4px 0 14px">Home, Home Plus, Business and Business Pro plans bill yearly through Sevans Account at my.sevans.io.</p>
       <div class="row"><a class="btn light" href="/xlights/sync/pricing/" target="_blank">View plans</a><a class="btn" href="https://my.sevans.io/#/showsync" target="_blank">Sevans Account</a></div></div>`;
   }
-  function viewSigns() {
+  // a card at the top of Yard signs: the sign designer (all shows)
+  const signCard = () => `<div class="card" style="margin-bottom:18px;border-color:var(--accent)"><div class="row" style="justify-content:space-between;gap:14px;flex-wrap:wrap"><div><h2>Design &amp; order yard signs</h2><p class="muted" style="margin:4px 0 0">Your QR code, message, colors and FM station on a weatherproof, double-sided sign. Order printed signs or download the print file.</p></div><a class="btn primary" href="/xlights/sync/signs/?show=${encodeURIComponent(SHOW)}" target="_blank">${I("box")} Open the sign designer</a></div></div>`;
+  function viewSigns() { const h = viewSignsBody(), i = h.indexOf('<div class="card"'); return i < 0 ? h + signCard() : h.slice(0, i) + signCard() + h.slice(i); }
+  function viewSignsBody() {
     if (!isOriginal()) {
       const link = location.origin + showPage();
       return `

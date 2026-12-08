@@ -581,8 +581,11 @@ export class Show {
       public: d.public !== false,
       page: d.page || "/xlights/",
       presets: d.presets !== false,
+      fm: d.fm || "",
     };
   }
+  // "live" = FPP is connected and a song is playing right now; the live camera is only shared then
+  liveNow() { return this.online() && this.timeline.status === "playing"; }
 
   publicInfo(slug) {
     const d = this.publicDisplay();
@@ -597,6 +600,9 @@ export class Show {
       showTimes: this.info.showTimes || [],
       nextShow: this.info.nextShow || null,
       sourceOnline: this.online(),
+      code: this.display.code || "",   // printed on yard signs anyway
+      live: this.liveNow(),
+      camera: this.liveNow() && this.display.camera ? this.display.camera : "",
       listeners: this.listeners(),
       full: this.listeners() >= this.maxListeners(),
       t: Date.now(),
@@ -747,7 +753,7 @@ export class Show {
 
     // ---- owner dashboard ----
     if (p === "/display") {
-      if (request.method === "GET") return json({ ...this.publicDisplay(), ...(await owner() ? { code: this.display.code || "", lat: this.display.lat ?? null, lng: this.display.lng ?? null, radiusM: this.display.radiusM || 805, autofill: this.display.autofill !== false } : {}) });
+      if (request.method === "GET") return json({ ...this.publicDisplay(), ...(await owner() ? { camera: this.display.camera || "", code: this.display.code || "", lat: this.display.lat ?? null, lng: this.display.lng ?? null, radiusM: this.display.radiusM || 805, autofill: this.display.autofill !== false } : {}) });
       if (request.method !== "POST") return err(405, "GET or POST");
       if (!(await owner())) return err(401, "show key required");
       const b = await request.json().catch(() => ({}));
@@ -758,6 +764,9 @@ export class Show {
       if ("lng" in b) D.lng = isFinite(b.lng) && b.lng !== null && b.lng !== "" ? Math.max(-180, Math.min(180, +b.lng)) : null;
       if ("radiusM" in b) D.radiusM = Math.max(100, Math.min(8000, Number(b.radiusM) || 805));
       for (const k of ["public", "autofill", "presets"]) if (k in b) D[k] = !!b[k];
+      // FM transmitter frequency for car radios (e.g. "88.5 FM"), and a live camera page (https only: UniFi share link, YouTube live...)
+      if ("fm" in b) D.fm = clipText(String(b.fm || "").replace(/\s*fm$/i, "").trim(), 12) ? clipText(String(b.fm).replace(/\s*fm$/i, "").trim(), 12) + " FM" : "";
+      if ("camera" in b) D.camera = /^https:\/\/[^\s"'<>]+$/.test(String(b.camera || "").trim()) ? clipText(String(b.camera).trim(), 300) : "";
       if ("photo" in b) D.photo = Number(b.photo) || 0;
       if (b.code === "new") {
         const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -767,7 +776,7 @@ export class Show {
       await this.event("display", "Display details updated");
       await this.register(slug);
       this.broadcast({ type: "info", show: this.publicInfo(slug) });
-      return json({ ok: true, display: { ...this.publicDisplay(), code: D.code || "", lat: D.lat ?? null, lng: D.lng ?? null, radiusM: D.radiusM || 805, autofill: D.autofill !== false } });
+      return json({ ok: true, display: { ...this.publicDisplay(), camera: D.camera || "", code: D.code || "", lat: D.lat ?? null, lng: D.lng ?? null, radiusM: D.radiusM || 805, autofill: D.autofill !== false } });
     }
 
     if (p === "/stats") {

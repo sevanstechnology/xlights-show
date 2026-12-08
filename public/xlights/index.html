@@ -146,7 +146,8 @@
       <hepta-sync-player show="blossom-time" compact></hepta-sync-player>
       <p class="powered">No app needed. Music by <a href="/xlights/sync/">Hepta Show Sync</a>, in step with the lights.</p>
     </div>
-    <p class="fm" data-fm hidden>In the car? Tune your radio to <b></b> FM.</p>
+    <p class="fm" data-fm data-show="blossom-time" hidden></p>
+    <div data-live-camera data-show="blossom-time" hidden></div>
   </div>
 </section>
 
@@ -232,7 +233,7 @@
   }
   if (cfg.tagline) $('[data-tagline]').textContent = cfg.tagline;
   if (L.show) $('hepta-sync-player').setAttribute('show', L.show);
-  if (L.fm) { const p = $('[data-fm]'); p.querySelector('b').textContent = L.fm; p.hidden = false; }
+  // FM station and the live camera come from the show's dashboard settings (/xlights/sdk/show-extras.js)
   if (cfg.donate) $('[data-donate]').href = cfg.donate;
 
   // Schedule, playlist and the "on now" card, all in Pacific time.
@@ -304,6 +305,7 @@
 })();
 </script>
 <script src="/xlights/sdk/hepta-sync.js"></script>
+<script src="/xlights/sdk/show-extras.js"></script>
 <script src="https://sevans.io/assets/site.js" defer></script>
 </body>
 </html>

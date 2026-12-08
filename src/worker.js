@@ -20,6 +20,14 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname.startsWith(SYNC_PREFIX)) return handleSync(req, env);
+    // short show link for QR codes and yard signs: /xlights/s/<show code> -> that show's page
+    const sm = url.pathname.match(/^\/xlights\/s\/([a-z0-9-]{2,60})\/?$/);
+    if (sm) {
+      const reg = await env.SHOW_KV.getWithMetadata("sync-reg:" + sm[1]).catch(() => null);
+      const page = (reg && reg.metadata && reg.metadata.page) || (sm[1] === env.SYNC_SHOW ? "/xlights/" : `/xlights/sync/play/?show=${sm[1]}`);
+      const to = /^https:\/\//.test(page) ? page : new URL(page, url.origin).pathname + new URL(page, url.origin).search;
+      return new Response(null, { status: 302, headers: { Location: to, "cache-control": "no-store" } });   // 302: the page can change
+    }
     // the page moved from /xlights/show/ to /xlights/; old links and bookmarks still land on it
     if (url.pathname === "/xlights/show" || url.pathname === "/xlights/show/" || url.pathname === "/xlights/show/index.html")
       return redirect("/xlights/" + url.search + url.hash);

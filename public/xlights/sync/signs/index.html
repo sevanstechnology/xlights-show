@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0D17">
+<title>Yard signs · Hepta Show Sync</title>
+<meta name="description" content="Design and order weatherproof yard signs for your light show: your QR code, your message, your FM station.">
+<link rel="icon" href="/xlights/sync/hepta-sync-mark.svg" type="image/svg+xml">
+<style>
+  :root{--ink:#0B0D17;--panel:#121625;--panel2:#181d30;--line:#262c44;--text:#E9ECF4;--muted:#9aa3b8;--accent:#7C5CFF;--gold:#E9B949;--good:#22c55e;--bad:#ef4444}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--text);font:15px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--text)}
+  .top{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:18px 16px}
+  .top a.brand{display:flex;gap:10px;align-items:center;text-decoration:none;font-weight:700}
+  .top a.brand img{width:28px;height:28px}
+  .top .sp{flex:1}
+  .top a.small{font-size:.9rem;color:var(--muted)}
+  main{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+  .showbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:22px}
+  .showbar .grow{flex:1;min-width:200px}
+  .showbar small{color:var(--muted)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}}
+  .sticky{position:sticky;top:16px}
+  @media (max-width:900px){.sticky{position:static}}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:18px}
+  .preview svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  .cap{color:var(--muted);font-size:.85rem;text-align:center;margin:10px 0 0}
+  h1{font-size:2rem;line-height:1.1;margin:6px 0 8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:.78rem;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .lead{color:var(--muted);margin:0 0 10px}
+  .price{font-size:1.5rem;font-weight:700}
+  .price small{font-size:.9rem;color:var(--muted);font-weight:400}
+  .sec{margin-top:22px}
+  .sec > b{display:block;margin-bottom:8px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .opt{display:block;text-align:left;width:100%;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:11px 13px;font:inherit}
+  .opt small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}
+  .opt[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #fff inset}
+  .opt[disabled]{opacity:.45;cursor:not-allowed}
+  .opt .row{display:flex;justify-content:space-between;gap:8px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+  .sw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--ink) inset}
+  input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+  textarea{min-height:70px;resize:vertical}
+  .icons{display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--muted);font-size:.85rem}
+  .ic{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;display:grid;place-items:center}
+  .ic[aria-pressed="true"]{border-color:#fff}
+  .hint{color:var(--muted);font-size:.8rem;margin-top:6px}
+  .warn{border:1px solid rgba(233,185,73,.45);background:rgba(233,185,73,.08);border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+  .badge{position:absolute;top:-9px;right:10px;font-size:.68rem;background:#fff;color:#000;border-radius:99px;padding:1px 8px;font-weight:700}
+  .qty .opt{position:relative}
+  .sum{margin-top:22px}
+  .sum .line{display:flex;justify-content:space-between;color:var(--muted)}
+  .sum .tot{display:flex;justify-content:space-between;font-size:1.3rem;font-weight:700;margin:10px 0 14px;padding-top:10px;border-top:1px solid var(--line)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 16px;font:600 15px "Space Grotesk",system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none}
+  .btn.primary{background:#fff;color:#000;border-color:#fff;width:100%}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .fields{display:grid;gap:10px}
+  .fields label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:3px}
+  .ok{border:1px solid rgba(34,197,94,.5);background:rgba(34,197,94,.08);border-radius:12px;padding:14px}
+  .err{color:#fca5a5;font-size:.9rem;margin-top:8px}
+  ul.get{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:.92rem}
+  ul.get li::before{content:"✓";color:var(--good);margin-right:8px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+  @media (max-width:760px){.steps{grid-template-columns:1fr}}
+  .steps b{display:block}
+  .steps p{color:var(--muted);margin:4px 0 0;font-size:.9rem}
+  .hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="brand" href="/xlights/sync/"><img src="/xlights/sync/hepta-sync-mark.svg" alt="">Hepta Show Sync</a>
+  <span class="sp"></span>
+  <a class="small" href="https://my.sevans.io/#/showsync">Your shows</a>
+</div>
+<main>
+  <div class="showbar">
+    <div class="grow" id="showInfo">Loading your show…</div>
+    <form id="pick" style="display:flex;gap:8px"><input type="text" id="pickCode" placeholder="Show code" aria-label="Show code" style="width:200px"><button class="btn" type="submit">Change show</button></form>
+  </div>
+
+  <div class="cols">
+    <div class="sticky">
+      <div class="card preview"><div id="preview"></div><p class="cap" id="cap">Live preview</p></div>
+      <div class="card" style="margin-top:18px">
+        <b style="display:block;margin-bottom:10px">What you get</b>
+        <ul class="get">
+          <li><b>Double-sided.</b> Same artwork on both sides, so it reads from either direction.</li>
+          <li><b>4mm corrugated plastic.</b> Weatherproof and fade-resistant, made for a season outdoors.</li>
+          <li><b>Metal H-stake included.</b> Pushes straight into the lawn.</li>
+          <li><b>Big, high-contrast QR code.</b> Scans from the curb with any phone camera.</li>
+          <li><b>Your message, colors and FM station.</b> Light or dark, your accent color, your wording.</li>
+          <li><b>Free US shipping.</b> Or download the print file and print it anywhere.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="chips"><span class="chip">Weatherproof</span><span class="chip">Double-sided</span><span class="chip">Stake included</span><span class="chip">Ships free</span></div>
+      <h1>Hepta Show Sync Yard Sign</h1>
+      <p class="lead">A weatherproof lawn sign with <b id="leadName">your show</b>'s QR code printed large and easy to scan. Visitors point their phone camera at it and the music starts, in step with your lights.</p>
+      <div class="price">from <span id="fromPrice">$49</span> <small>· free US shipping</small></div>
+
+      <div class="sec"><b>Size</b><div class="opts" id="sizes"></div></div>
+
+      <div class="sec"><b>QR code opens</b>
+        <div class="card" style="padding:12px 14px"><span class="mono" id="qrUrl">…</span><div class="hint">Your show page: visitors tap Listen and the music plays in step with the lights. It always follows your show, even if you change your page later.</div></div>
+      </div>
+
+      <div class="sec"><b>Sign message</b><div class="opts" id="msgs"></div>
+        <div id="fmBox" style="margin-top:10px">
+          <label for="fm" class="hint" style="display:block;margin:0 0 4px">FM station (for car radios)</label>
+          <input type="text" id="fm" maxlength="8" inputmode="decimal" placeholder="e.g. 88.5" style="max-width:180px">
+          <div class="hint" id="fmHint">Only needed for the FM messages. Set it once in your show dashboard (Display › FM station) and it fills in here and on your show page.</div>
+        </div>
+      </div>
+
+      <div class="sec"><b>Style</b><div class="opts" id="themes" style="grid-template-columns:1fr 1fr"></div></div>
+
+      <div class="sec"><b>Accent color</b><div class="swatches" id="swatches"></div></div>
+
+      <div class="sec"><b>Bottom line</b>
+        <input type="text" id="bottom" maxlength="40" placeholder="Optional - e.g. your street or display name">
+        <div class="icons">Icon: <span id="icons" style="display:flex;gap:6px"></span></div>
+        <div class="hint">Leave it blank to print your short link.</div>
+      </div>
+
+      <div class="sec qty"><b>Quantity</b><div class="opts" id="qtys" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div></div>
+
+      <div class="card sum">
+        <div class="line"><span id="sumLine">…</span><span id="sumPrice">…</span></div>
+        <div class="tot"><span>Total</span><span id="total">…</span></div>
+        <button class="btn primary" id="orderBtn" type="button">Order printed signs →</button>
+        <div class="row2"><button class="btn" id="dlSvg" type="button">Download print file (SVG)</button><button class="btn" id="dlPng" type="button">Download image (PNG)</button></div>
+        <p class="hint" style="text-align:center">Printed and shipped in about a week · We confirm your order by email with a payment link</p>
+      </div>
+
+      <form class="card" id="orderForm" hidden style="margin-top:18px">
+        <b style="display:block;margin-bottom:10px">Where should we send them?</b>
+        <div class="fields">
+          <div><label for="oName">Your name</label><input type="text" id="oName" required maxlength="120" autocomplete="name"></div>
+          <div class="row2" style="margin:0"><div><label for="oEmail">Email</label><input type="email" id="oEmail" required maxlength="160" autocomplete="email"></div><div><label for="oPhone">Phone (optional)</label><input type="tel" id="oPhone" maxlength="40" autocomplete="tel"></div></div>
+          <div><label for="oAddr">Shipping address (US)</label><textarea id="oAddr" required maxlength="400" autocomplete="street-address" placeholder="Street, city, state, ZIP"></textarea></div>
+          <div><label for="oNote">Anything else? (optional)</label><textarea id="oNote" maxlength="800" placeholder="Needed by a date, a different message on the back…"></textarea></div>
+          <input class="hp" type="text" id="oWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div id="human"></div>
+          <button class="btn primary" type="submit" id="oSend">Send my order</button>
+          <div class="err" id="oErr" role="alert"></div>
+          <p class="hint" style="margin:0">You don't pay now. Sevans Technology checks your sign, then emails you the total with a secure payment link. Your details are only used for this order.</p>
+        </div>
+      </form>
+      <div class="ok" id="orderOk" hidden></div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div><b>1 · Design it</b><p>Your QR code, message, colors and FM station are set into a print-ready sign as you go.</p></div>
+    <div><b>2 · We print &amp; ship</b><p>Printed on weatherproof board and shipped to your door in about a week. Or print the file yourself.</p></div>
+    <div><b>3 · Visitors scan &amp; listen</b><p>Anyone can scan with their phone camera, no app needed, and hear the show in step with the lights.</p></div>
+  </div>
+</main>
+
+<script src="/xlights/sdk/qrcode.js"></script>
+<script>
+(() => {
+  // ---------------------------------------------------------------- prices (edit here): total for a quantity, in dollars
+  const SIZES = {
+    standard: { name: "Standard", dims: "24×18″", w: 24, h: 18, blurb: "The classic lawn sign.", tiers: { 1: 49, 2: 69, 4: 99, 8: 139, 12: 179 } },
+    xl: { name: "XL", dims: "36×24″", w: 36, h: 24, blurb: "For bigger displays and signs set back from the road.", tiers: { 1: 69, 2: 109, 4: 169, 8: 259, 12: 349 } },
+  };
+  const MESSAGES = {
+    listen: { name: "Listen", sub: "SCAN TO LISTEN LIVE", lines: [["SCAN TO", 0], ["LISTEN", 1], ["LIVE", 1]], foot: "Point your phone camera at the code. No app needed." },
+    tune: { name: "Tune in", sub: "TUNE IN TO THE LIGHT SHOW", lines: [["TUNE IN", 1], ["TO THE", 0], ["LIGHT", 0], ["SHOW", 0]], foot: "Scan with your phone camera to hear the music." },
+    listen_fm: { name: "Listen + FM", sub: "SCAN TO LISTEN · OR TUNE TO FM", lines: [["SCAN TO", 0], ["LISTEN", 1], ["OR TUNE TO", 0], ["{fm}", 1]], fm: true, foot: "Point your phone camera at the code, or tune your car radio." },
+    tune_fm: { name: "Tune in + FM", sub: "TUNE IN · SCAN OR FM", lines: [["TUNE IN", 1], ["SCAN OR", 0], ["{fm}", 1]], fm: true, foot: "Scan with your phone camera, or tune your car radio." },
+    fm: { name: "FM radio", sub: "TUNE YOUR RADIO TO FM", lines: [["TUNE YOUR", 0], ["RADIO TO", 0], ["{fm}", 1]], fm: true, foot: "No radio? Scan the code to listen on your phone." },
+  };
+  const COLORS = ["#2563eb", "#0ea5e9", "#0d9488", "#16a34a", "#84cc16", "#f59e0b", "#f97316", "#dc2626", "#e11d48", "#7C5CFF"];
+  const ICONS = {
+    globe: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2"/>',
+    music: '<path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/>',
+    pin: '<path d="M12 22s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/>',
+    radio: '<circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2" fill="none" stroke="currentColor" stroke-width="2"/>',
+    none: '<path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2"/>',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const qs = new URLSearchParams(location.search);
+  const cleanId = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60);
+  const S = { show: cleanId(qs.get("show")) || "blossom-time", info: null, size: "standard", msg: "listen", theme: "light", color: COLORS[0], bottom: "", icon: "globe", qty: 2, fm: "" };
+
+  const shortUrl = () => `${location.origin}/xlights/s/${S.show}`;
+  const shortText = () => `${location.host.replace(/^www\./, "")}/xlights/s/${S.show}`;
+  const fmText = () => (S.fm ? S.fm.replace(/\s*fm$/i, "") + " FM" : "");
+  const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0 });
+
+  // ---------------------------------------------------------------- the sign, as SVG (units: 100 per inch)
+  function signSvg(forFile) {
+    const Z = SIZES[S.size], W = Z.w * 100, H = Z.h * 100, M = MESSAGES[S.msg];
+    const dark = S.theme === "dark", bg = dark ? "#0B0D17" : "#FFFFFF", fg = dark ? "#FFFFFF" : "#0B0D17", accent = S.color;
+    const font = "'Arial Black','Helvetica Neue',Arial,sans-serif";
+    const pad = Math.round(H * 0.07), band = Math.round(H * 0.1);
+    const qrBox = Math.min(H - band - pad * 2, W * 0.44), qrX = W - pad - qrBox, qrY = pad + (H - band - pad * 2 - qrBox) / 2;
+    const colW = qrX - pad * 2.2, avail = H - band - pad * 2;
+    const lines = M.lines.map(([t, a]) => [t.replace("{fm}", fmText() || "88.5 FM"), a]);
+    const maxLen = Math.max(...lines.map((l) => l[0].length));
+    // help line under the headline, wrapped to the text column (sized to read from the curb)
+    const foot = M.foot.replace("{fm}", fmText() || "88.5 FM"), ffs = Math.round(H * 0.042), perLine = Math.max(10, Math.floor(colW / (ffs * 0.56)));
+    const footLines = []; let cur = "";
+    for (const w of foot.split(" ")) { if ((cur + " " + w).trim().length > perLine && cur) { footLines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+    if (cur) footLines.push(cur);
+    const footH = footLines.length * ffs * 1.25 + pad * 0.35;
+    const fs = Math.floor(Math.min((avail - footH) / (lines.length * 1.0), colW / (maxLen * 0.7)));
+    const block = lines.length * fs * 1.0 + footH;
+    let y = pad + Math.max(0, (avail - block) / 2) + fs * 0.86, text = "";
+    for (const [t, a] of lines) { text += `<text x="${pad}" y="${y}" font-family="${font}" font-weight="900" font-size="${fs}" fill="${a ? accent : fg}">${esc(t)}</text>`; y += fs * 1.0; }
+    y += pad * 0.35 - fs * 0.86 + ffs;
+    text += `<g transform="translate(${pad},${y - ffs * 0.95}) scale(${ffs / 26})"><rect x="2" y="1" width="16" height="26" rx="3" fill="none" stroke="${accent}" stroke-width="2.6"/><circle cx="10" cy="22.5" r="1.6" fill="${accent}"/></g>`;
+    for (const l of footLines) { text += `<text x="${pad + ffs * 1.1}" y="${y}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${ffs}" fill="${fg}">${esc(l)}</text>`; y += ffs * 1.25; }
+    // QR (always dark on white for reliable scanning)
+    const q = qrcode(0, "M"); q.addData(shortUrl()); q.make();
+    const n = q.getModuleCount(), quiet = 2, cell = (qrBox - qrBox * 0.08) / (n + quiet * 2), inner = qrBox * 0.04;
+    let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${(qrX + inner + (c + quiet) * cell).toFixed(1)} ${(qrY + inner + (r + quiet) * cell).toFixed(1)}h${cell.toFixed(2)}v${cell.toFixed(2)}h-${cell.toFixed(2)}z`;
+    const qr = `<rect x="${qrX}" y="${qrY}" width="${qrBox}" height="${qrBox}" rx="${qrBox * 0.05}" fill="#FFFFFF" stroke="#0B0D17" stroke-width="${Math.max(6, qrBox * 0.012)}"/><path d="${d}" fill="#0B0D17"/>`;
+    // bottom band: optional line + icon on the left, product mark on the right
+    const bl = S.bottom.trim() || shortText(), bfs = Math.round(band * 0.38), by = H - band / 2 + bfs * 0.36;
+    const icon = S.icon !== "none" ? `<g transform="translate(${pad},${H - band / 2 - bfs * 0.6}) scale(${(bfs * 1.2) / 24})" color="#FFFFFF">${ICONS[S.icon]}</g>` : "";
+    const tx = S.icon !== "none" ? pad + bfs * 1.6 : pad;
+    const bandSvg = `<rect x="0" y="${H - band}" width="${W}" height="${band}" fill="${accent}"/>${icon}<text x="${tx}" y="${by}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${bfs}" fill="#FFFFFF">${esc(bl)}</text>` +
+      `<text x="${W - pad}" y="${by}" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${Math.round(bfs * 0.8)}" fill="#FFFFFF" opacity=".92">Hepta Show Sync</text>`;
+    const size = forFile ? ` width="${Z.w}in" height="${Z.h}in"` : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"${size} role="img" aria-label="Yard sign preview"><rect width="${W}" height="${H}" fill="${bg}"/>${text}${qr}${bandSvg}</svg>`;
+  }
+
+  // ---------------------------------------------------------------- options
+  function opt(html, pressed, on, disabled) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.innerHTML = html; b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    if (disabled) b.disabled = true;
+    b.onclick = on; return b;
+  }
+  function draw() {
+    const Z = SIZES[S.size], tier = Z.tiers[S.qty], M = MESSAGES[S.msg];
+    $("sizes").replaceChildren(...Object.entries(SIZES).map(([k, z]) => opt(`<div class="row"><b>${z.name}</b><span>${z.dims}</span></div><b>from $${z.tiers[1]}</b><small>${z.blurb}</small>`, S.size === k, () => { S.size = k; draw(); })));
+    $("msgs").replaceChildren(...Object.entries(MESSAGES).map(([k, m]) => opt(`<b>${m.name}</b><small>${esc(m.sub.replace("FM", fmText() || "FM"))}</small>`, S.msg === k, () => { S.msg = k; draw(); })));
+    $("themes").replaceChildren(opt("<b>☀ Light</b><small>White sign, dark text</small>", S.theme === "light", () => { S.theme = "light"; draw(); }), opt("<b>☾ Dark</b><small>Dark sign, white text</small>", S.theme === "dark", () => { S.theme = "dark"; draw(); }));
+    $("swatches").replaceChildren(...COLORS.map((c) => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", "Accent " + c); b.setAttribute("aria-pressed", S.color === c ? "true" : "false"); b.onclick = () => { S.color = c; draw(); }; return b; }));
+    $("icons").replaceChildren(...Object.keys(ICONS).map((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "ic"; b.title = k; b.setAttribute("aria-label", "Icon: " + k); b.setAttribute("aria-pressed", S.icon === k ? "true" : "false"); b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24">${ICONS[k]}</svg>`; b.onclick = () => { S.icon = k; draw(); }; return b; }));
+    const qtys = Object.keys(Z.tiers).map(Number);
+    $("qtys").replaceChildren(...qtys.map((q) => opt((q === 4 ? '<span class="badge">Most popular</span>' : q === 12 ? '<span class="badge">Best value</span>' : "") + `<b>${q} sign${q > 1 ? "s" : ""}</b><div style="font-size:1.1rem;font-weight:700">$${Z.tiers[q]}</div><small>${money(Math.round((Z.tiers[q] / q) * 100) / 100)}/sign</small>`, S.qty === q, () => { S.qty = q; draw(); })));
+    $("fromPrice").textContent = "$" + SIZES.standard.tiers[1];
+    $("fmBox").style.display = "";
+    $("fmHint").innerHTML = M.fm && !S.fm ? '<span style="color:var(--gold)">Enter your FM station for this message.</span>' : "Only needed for the FM messages. Set it once in your show dashboard (Display › FM station) and it fills in here and on your show page.";
+    $("preview").innerHTML = signSvg(false);
+    $("cap").textContent = `Live preview · ${Z.dims.replace("×", " × ")} · double-sided (same artwork both sides)`;
+    $("qrUrl").textContent = shortText();
+    $("sumLine").textContent = `${S.qty} ${Z.name.toLowerCase()} sign${S.qty > 1 ? "s" : ""} · ${M.name} · ${S.theme === "dark" ? "Dark" : "Light"}`;
+    $("sumPrice").textContent = "$" + tier;
+    $("total").textContent = "$" + tier;
+  }
+  $("fm").oninput = () => { S.fm = $("fm").value.replace(/[^0-9.]/g, "").slice(0, 6); draw(); };
+  $("bottom").oninput = () => { S.bottom = $("bottom").value; draw(); };
+
+  // ---------------------------------------------------------------- show
+  async function load() {
+    const r = await fetch(`/xlights/api/show/${S.show}`, { cache: "no-store" }).catch(() => null);
+    if (!r || !r.ok) { $("showInfo").innerHTML = `<b>No show with the code <span class="mono">${esc(S.show)}</span>.</b> <small>Your show code is on your show at my.sevans.io › Light shows.</small>`; S.info = null; draw(); return; }
+    S.info = await r.json();
+    if (S.info.fm && !S.fm) { S.fm = S.info.fm.replace(/\s*FM$/i, ""); $("fm").value = S.fm; }
+    $("showInfo").innerHTML = `<small>You're designing signs for</small><br><b>${esc(S.info.name)}</b> · <span class="mono">${esc(S.show)}</span>${S.info.code ? ` · display code <span class="mono">${esc(S.info.code)}</span>` : ""}`;
+    $("leadName").textContent = S.info.name;
+    document.title = `Yard signs for ${S.info.name} · Hepta Show Sync`;
+    draw();
+  }
+  $("pick").onsubmit = (e) => { e.preventDefault(); const c = cleanId($("pickCode").value); if (!c) return; S.show = c; history.replaceState(null, "", "?show=" + c); load(); };
+
+  // ---------------------------------------------------------------- downloads
+  const fileName = (ext) => `${S.show}-yard-sign-${S.size}.${ext}`;
+  function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  $("dlSvg").onclick = () => { if (!fmReady()) return; save(new Blob([signSvg(true)], { type: "image/svg+xml" }), fileName("svg")); };
+  $("dlPng").onclick = () => {
+    if (!fmReady()) return;
+    const Z = SIZES[S.size], img = new Image(), dpi = 100;
+    img.onload = () => { const c = document.createElement("canvas"); c.width = Z.w * dpi; c.height = Z.h * dpi; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => save(b, fileName("png")), "image/png"); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(signSvg(false));
+  };
+  function fmReady() {
+    if (MESSAGES[S.msg].fm && !S.fm) { $("fm").focus(); $("fmHint").innerHTML = '<span style="color:var(--bad)">Enter your FM station first, or pick a message without FM.</span>'; return false; }
+    if (!S.info) { $("pickCode").focus(); return false; }
+    return true;
+  }
+
+  // ---------------------------------------------------------------- order (goes to Sevans Technology as a custom request with the artwork)
+  let sitekey = "";
+  $("orderBtn").onclick = () => {
+    if (!fmReady()) return;
+    $("orderForm").hidden = false; $("orderForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("oName").focus();
+    if (!sitekey) fetch("/api/site").then((r) => r.json()).then((j) => {
+      sitekey = j.human || "";
+      if (sitekey && !document.querySelector("script[data-ts]")) {
+        $("human").innerHTML = `<div class="cf-turnstile" data-sitekey="${esc(sitekey)}" data-theme="dark"></div>`;
+        const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; s.async = true; s.setAttribute("data-ts", "1"); document.head.appendChild(s);
+      }
+    }).catch(() => {});
+  };
+  $("orderForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const Z = SIZES[S.size], M = MESSAGES[S.msg], b = $("oSend");
+    $("oErr").textContent = "";
+    const desc = [
+      `YARD SIGN ORDER - Hepta Show Sync`,
+      `Show: ${S.info ? S.info.name : ""} (${S.show})`,
+      `Signs: ${S.qty} × ${Z.name} ${Z.dims}, double-sided, H-stake`,
+      `Message: ${M.name}${M.fm ? " (FM " + fmText() + ")" : ""}`,
+      `Style: ${S.theme}, accent ${S.color}, bottom line "${S.bottom.trim() || shortText()}" (${S.icon} icon)`,
+      `QR code: ${shortUrl()}`,
+      `Price: $${Z.tiers[S.qty]} total, free US shipping`,
+      ``, `Ship to:`, $("oAddr").value.trim(),
+      $("oNote").value.trim() ? `\nNotes: ${$("oNote").value.trim()}` : "",
+    ].join("\n");
+    const f = new FormData();
+    f.set("kind", "sign"); f.set("name", $("oName").value.trim()); f.set("email", $("oEmail").value.trim()); f.set("phone", $("oPhone").value.trim());
+    f.set("org", S.info ? S.info.name : S.show); f.set("qty", String(S.qty)); f.set("material", "Not sure"); f.set("color", S.color); f.set("description", desc); f.set("website", $("oWeb").value);
+    f.append("files", new Blob([signSvg(true)], { type: "image/svg+xml" }), fileName("svg"));
+    const ts = document.querySelector('[name="cf-turnstile-response"]'); if (ts) f.set("cf-turnstile-response", ts.value);
+    b.disabled = true;
+    try {
+      const r = await fetch("/api/store/request", { method: "POST", body: f });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "We couldn't send your order. Please try again.");
+      $("orderForm").hidden = true;
+      $("orderOk").hidden = false;
+      $("orderOk").innerHTML = `<b>Order #${esc(j.number)} received - thank you!</b><p style="margin:6px 0 0;color:var(--muted)">We'll check your sign and email <b>${esc($("oEmail").value.trim())}</b> the total ($${Z.tiers[S.qty]}) with a secure payment link. Your signs ship once it's paid.</p>`;
+      $("orderOk").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      $("oErr").textContent = err.message;
+      if (window.turnstile) try { window.turnstile.reset(); } catch (e2) {}
+    } finally { b.disabled = false; }
+  };
+
+  draw();
+  load();
+})();
+</script>
+</body>
+</html>
