@@ -43,6 +43,12 @@
   .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 12px 18px; font: 600 15px var(--head); text-decoration: none; border: 1px solid var(--line); background: #181d33; color: var(--text); }
   .btn.p { background: #7C5CFF; border-color: #7C5CFF; }
+  .church { margin-top: 28px; text-align: center; border: 1px solid rgba(0,159,204,.45); background: linear-gradient(180deg, rgba(0,159,204,.10), rgba(0,159,204,.02)); border-radius: 20px; padding: 30px 22px; }
+  .church h2 { margin: 6px 0 16px; }
+  .church-logo { display: inline-block; }
+  .btn.vb { background: #009dca; border-color: #009dca; color: #fff; }
+  .church-logo img { width: 220px; height: auto; display: block; margin: 0 auto 16px; }
+  .church p { color: var(--muted); max-width: 560px; margin: 0 auto; }
   .note { text-align: center; color: var(--soft); font-size: 14px; margin-top: 34px; }
   .toc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px auto 0; max-width: 760px; position: relative; }
   .toc a { font: 600 13px var(--head); text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; background: rgba(255,255,255,.03); }
@@ -179,6 +185,13 @@
       <p>As the lights shine and the music plays tonight, remember the true Light who came into the world. Jesus came for you.</p>
       <p>If you would like to talk about what it means to follow Him, we would love to hear from you. And if you don’t have a church home, visit a Bible-believing church near you this Christmas.</p>
       <div class="btns"><a class="btn p" href="mailto:hello@sevans.io?subject=The%20Christmas%20story">Talk with us</a><a class="btn" href="/xlights/#playlist">Back to the playlist</a></div>
+    </section>
+    <section class="church">
+      <div class="eyebrow">In Bakersfield?</div>
+      <h2>Join us at Valley Baptist</h2>
+      <a href="https://www.valleybaptist.org" class="church-logo" rel="noopener"><img src="/xlights/story/valley-baptist-logo.svg" alt="Valley Baptist Church" width="220" height="132"></a>
+      <p>Celebrate Christmas and hear more about Jesus with our church family at Valley Baptist Church, 4800 Fruitvale Avenue, Bakersfield.</p>
+      <div class="btns"><a class="btn vb" href="https://www.valleybaptist.org" rel="noopener">valleybaptist.org</a><a class="btn" href="https://www.valleybaptist.org/servicetimes" rel="noopener">Service times &amp; locations</a></div>
     </section>
     <p class="note">Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.<br> Illustrations drawn for the Blossom Time Show.</p>`;
   document.getElementById("toc").innerHTML = SCENES.map((s, i) => `<a href="#${s.id}">${i + 1}. ${esc(s.title)}</a>`).join("");
