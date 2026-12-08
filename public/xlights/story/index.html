@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0D17">
+<title>The Light Has Come · The Christmas Story · Blossom Time Show</title>
+<meta name="description" content="The Christmas story from the Bible, in eight illustrated scenes: the promise, the angel, the manger, the shepherds, the wise men, and why Jesus came.">
+<link rel="icon" href="https://sevans.io/assets/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: 'Space Grotesk'; src: url('https://sevans.io/assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  :root { --ink: #0B0D17; --panel: #12162a; --line: #262c44; --text: #F5F7FA; --muted: #c9cfdc; --soft: #9aa3b8; --gold: #E9B949; --violet: #b9a8ff; --head: 'Space Grotesk', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--text); font: 18px/1.65 Georgia, 'Iowan Old Style', 'Times New Roman', serif; }
+  a { color: var(--text); }
+  .top { display: flex; align-items: center; gap: 14px; max-width: 980px; margin: 0 auto; padding: 18px 16px; font: 600 15px var(--head); }
+  .top a { text-decoration: none; color: var(--muted); }
+  .top .sp { flex: 1; }
+  .hero { text-align: center; padding: 30px 16px 10px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: -40% -20% auto; height: 620px; background: radial-gradient(closest-side, rgba(233,185,73,.18), transparent 70%); pointer-events: none; }
+  .eyebrow { font: 600 13px var(--head); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  h1 { font: 600 clamp(40px, 7vw, 68px)/1.05 var(--head); margin: 12px 0 14px; position: relative; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, #ffe08a, var(--gold) 45%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); max-width: 620px; margin: 0 auto; position: relative; }
+  .strand { display: flex; justify-content: center; gap: clamp(16px, 4vw, 40px); margin: 6px auto 26px; padding-top: 8px; position: relative; max-width: 640px; }
+  .strand::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 14px; border-top: 2px solid #2b3150; border-radius: 50%; }
+  .strand i { width: 12px; height: 17px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--c); box-shadow: 0 0 14px 3px var(--c); position: relative; top: 10px; animation: tw 2.4s ease-in-out infinite; animation-delay: var(--d); }
+  .strand i::before { content: ''; position: absolute; top: -6px; left: 2px; width: 8px; height: 6px; background: #3a4160; border-radius: 2px; }
+  @keyframes tw { 50% { opacity: .35; box-shadow: 0 0 4px 0 var(--c); } }
+  main { max-width: 860px; margin: 0 auto; padding: 10px 16px 60px; }
+  .scene { margin: 54px 0 0; }
+  .art { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #070912; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  .art svg { display: block; width: 100%; height: auto; }
+  .scene .eyebrow { margin-top: 22px; }
+  h2 { font: 600 clamp(26px, 4vw, 36px)/1.15 var(--head); margin: 6px 0 12px; }
+  .scene p { color: var(--muted); margin: 0 0 14px; }
+  blockquote { margin: 18px 0 0; padding: 14px 18px; border-left: 3px solid var(--gold); background: rgba(233,185,73,.06); border-radius: 0 12px 12px 0; color: var(--text); font-style: italic; }
+  blockquote + blockquote { margin-top: 10px; }
+  blockquote cite { display: block; margin-top: 6px; font: 600 13px var(--head); font-style: normal; letter-spacing: .08em; color: var(--gold); }
+  .close { margin-top: 64px; text-align: center; border: 1px solid var(--line); background: var(--panel); border-radius: 20px; padding: 30px 22px; }
+  .close h2 { margin-top: 0; }
+  .close p { color: var(--muted); max-width: 600px; margin: 0 auto 14px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 12px 18px; font: 600 15px var(--head); text-decoration: none; border: 1px solid var(--line); background: #181d33; color: var(--text); }
+  .btn.p { background: #7C5CFF; border-color: #7C5CFF; }
+  .note { text-align: center; color: var(--soft); font-size: 14px; margin-top: 34px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px auto 0; max-width: 760px; position: relative; }
+  .toc a { font: 600 13px var(--head); text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; background: rgba(255,255,255,.03); }
+  @media (prefers-reduced-motion: reduce) { .strand i, svg .tw { animation: none !important; } }
+  svg .tw { animation: tw2 3s ease-in-out infinite; }
+  @keyframes tw2 { 50% { opacity: .3; } }
+</style>
+</head>
+<body>
+<div class="top"><a href="/xlights/#playlist">← Back to the playlist</a><span class="sp"></span><a href="/xlights/#listen-now">Listen to the show</a></div>
+
+<header class="hero">
+  <div class="strand" aria-hidden="true"><i style="--c:#ff4d5e;--d:0s"></i><i style="--c:#3ccf7e;--d:.4s"></i><i style="--c:#E9B949;--d:.8s"></i><i style="--c:#5ab0ff;--d:1.2s"></i><i style="--c:#b9a8ff;--d:1.6s"></i><i style="--c:#ff4d5e;--d:2s"></i><i style="--c:#3ccf7e;--d:.6s"></i><i style="--c:#E9B949;--d:1.4s"></i></div>
+  <div class="eyebrow">The Christmas story</div>
+  <h1>The Light <em>Has Come</em></h1>
+  <p class="lead">Behind every light in this show is the reason we celebrate: God kept His promise and sent His Son. Here is the story, told from the Bible in eight scenes.</p>
+  <nav class="toc" aria-label="Scenes" id="toc"></nav>
+</header>
+
+<main id="story"></main>
+
+<script>
+(() => {
+  // ------------------------------------------------------------------ the story (Scripture: New King James Version, one key verse per scene)
+  const SCENES = [
+    { id: "promise", title: "A Promise in the Dark", art: "promise",
+      text: ["Long before there was a manger or a star, the world was waiting. People had turned away from God, and sin had left the world in darkness.",
+             "But God made a promise. Through His prophets He said a Savior would come: a child born of a virgin, who would be God with us."],
+      verses: [["For unto us a Child is born, Unto us a Son is given; And the government will be upon His shoulder. And His name will be called Wonderful, Counselor, Mighty God, Everlasting Father, Prince of Peace.", "Isaiah 9:6"]] },
+    { id: "mary", title: "The Angel Comes to Mary", art: "mary",
+      text: ["Hundreds of years later, in the little town of Nazareth, God sent the angel Gabriel to a young woman named Mary. She was a virgin, engaged to a carpenter named Joseph.",
+             "Gabriel told her she would have a son, and she was to name Him Jesus. Mary asked how this could be. The angel answered that the Holy Spirit would come upon her, and the child would be called the Son of God. Mary believed God and trusted His word."],
+      verses: [["Then Mary said, “Behold the maidservant of the Lord! Let it be to me according to your word.”", "Luke 1:38"]] },
+    { id: "joseph", title: "Joseph’s Dream", art: "joseph",
+      text: ["When Joseph learned that Mary was expecting a child, he was troubled. But an angel of the Lord came to him in a dream and told him not to be afraid: the child was from the Holy Spirit.",
+             "The angel even told Joseph the baby’s name, and the name told everyone why He was coming."],
+      verses: [["And she will bring forth a Son, and you shall call His name JESUS, for He will save His people from their sins.", "Matthew 1:21"]] },
+    { id: "road", title: "The Road to Bethlehem", art: "road",
+      text: ["Caesar Augustus ordered that everyone be counted, each in his family’s hometown. So Joseph and Mary made the long journey south to Bethlehem, the city of David.",
+             "It was the very town the prophet Micah had named, seven hundred years before, as the birthplace of the coming King. When they arrived, the town was full."],
+      verses: [["But you, Bethlehem Ephrathah, Though you are little among the thousands of Judah, Yet out of you shall come forth to Me The One to be Ruler in Israel, Whose goings forth are from of old, From everlasting.", "Micah 5:2"]] },
+    { id: "manger", title: "Born in a Manger", art: "manger",
+      text: ["There, in the quiet of the night, Mary gave birth to her firstborn son. The King of all creation came as a tiny baby. She wrapped Him in cloths and laid Him in a manger, because there was no room for them in the inn.",
+             "God the Son had become one of us: fully God and fully man, come to live among the people He made."],
+      verses: [["And she brought forth her firstborn Son, and wrapped Him in swaddling cloths, and laid Him in a manger, because there was no room for them in the inn.", "Luke 2:7"]] },
+    { id: "shepherds", title: "Good Tidings of Great Joy", art: "shepherds",
+      text: ["In the fields nearby, shepherds were keeping watch over their flock by night. Suddenly an angel of the Lord stood before them, and the glory of the Lord shone all around. They were terrified, but the angel told them not to be afraid and brought the best news the world has ever heard: good tidings of great joy, for all people.",
+             "Then the sky filled with angels praising God. The shepherds hurried to Bethlehem, found the baby just as they had been told, and went out telling everyone what they had seen."],
+      verses: [["For there is born to you this day in the city of David a Savior, who is Christ the Lord.", "Luke 2:11"]] },
+    { id: "wisemen", title: "Wise Men Follow the Star", art: "wisemen",
+      text: ["Far to the east, wise men saw His star and set out on a long journey to worship the newborn King. In time the star led them to Bethlehem, to the house where the young child was with Mary His mother.",
+             "They bowed down and worshipped Him, and opened their treasures: gold, frankincense and myrrh, gifts fit for a King."],
+      verses: [["Where is He who has been born King of the Jews? For we have seen His star in the East and have come to worship Him.", "Matthew 2:2"]] },
+    { id: "why", title: "Why He Came", art: "cross",
+      text: ["The baby in the manger grew up and lived a perfect life, without sin. Then He did what He came to do. He died on the cross in our place, taking the punishment for our sin, and on the third day He rose again from the grave. He is alive, and one day He will come again.",
+             "That is the good news of Christmas. Salvation is a gift. We cannot earn it by being good enough; we receive it by turning from our sin and trusting Jesus as Lord and Savior."],
+      verses: [["For God so loved the world that He gave His only begotten Son, that whoever believes in Him should not perish but have everlasting life.", "John 3:16"], ["For by grace you have been saved through faith, and that not of yourselves; it is the gift of God.", "Ephesians 2:8"]] },
+  ];
+
+  // ------------------------------------------------------------------ illustrations (original, drawn here as SVG)
+  const W = 800, H = 450, SIL = "#05060d";
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const stars = (n, maxY, s) => { seed = s; let o = ""; for (let i = 0; i < n; i++) { const x = rnd() * W, y = rnd() * maxY, r = rnd() * 1.4 + .3; o += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(.35 + rnd() * .6).toFixed(2)}"${i % 5 ? "" : ` class="tw" style="animation-delay:${(rnd() * 3).toFixed(1)}s"`}/>`; } return o; };
+  const glow = (id, cx, cy, r, color, op = .55) => `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${op}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/>`;
+  const star = (id, cx, cy, s, color = "#FFE9A8") => glow(id, cx, cy, s * 5, "#E9B949", .5) +
+    `<path d="M${cx} ${cy - s * 3}L${cx + s * .28} ${cy - s * .28}L${cx + s * 1.6} ${cy}L${cx + s * .28} ${cy + s * .28}L${cx} ${cy + s * 4.2}L${cx - s * .28} ${cy + s * .28}L${cx - s * 1.6} ${cy}L${cx - s * .28} ${cy - s * .28}Z" fill="${color}"/><circle cx="${cx}" cy="${cy}" r="${s * .45}" fill="#fff"/>`;
+  // a robed figure: x = center, b = ground, h = height
+  const person = (x, b, h, o = {}) => {
+    const f = o.fill || SIL, r = h * .085, hy = b - h + r, sh = hy + r * 1.3, w1 = h * .12, w2 = h * .2;
+    let s = `<path d="M${x - w1} ${sh}Q${x} ${sh - r * .6} ${x + w1} ${sh}L${x + w2} ${b}L${x - w2} ${b}Z" fill="${f}"/><circle cx="${x}" cy="${hy}" r="${r}" fill="${f}"/>`;
+    if (o.veil) s += `<path d="M${x - r * 1.25} ${hy + r * .2}Q${x - r * 1.3} ${hy - r * 1.5} ${x} ${hy - r * 1.35}Q${x + r * 1.3} ${hy - r * 1.5} ${x + r * 1.25} ${hy + r * .2}L${x + w1 * 1.3} ${sh + h * .25}L${x - w1 * 1.3} ${sh + h * .25}Z" fill="${f}"/>`;
+    if (o.staff) { const sx = x + o.staff * w2 * 1.1; s += `<path d="M${sx} ${b}L${sx} ${b - h * 1.05}q0 -${h * .1} ${o.staff * h * .07} -${h * .1}q${o.staff * h * .07} 0 ${o.staff * h * .07} ${h * .07}" fill="none" stroke="${f}" stroke-width="${h * .03}" stroke-linecap="round"/>`; }
+    if (o.reach) s += `<path d="M${x + o.reach * w1 * .6} ${sh + h * .08}L${x + o.reach * h * .32} ${sh + h * .2}" stroke="${f}" stroke-width="${h * .06}" stroke-linecap="round"/>`;
+    return s;
+  };
+  const kneel = (x, b, h, o = {}) => { const f = o.fill || SIL, r = h * .13, hy = b - h + r; return `<path d="M${x - h * .16} ${hy + r * 1.2}Q${x} ${hy + r * .4} ${x + h * .16} ${hy + r * 1.2}L${x + h * .34} ${b}L${x - h * .3} ${b}Z" fill="${f}"/><circle cx="${x}" cy="${hy}" r="${r}" fill="${f}"/>` + (o.veil ? `<path d="M${x - r * 1.3} ${hy + r * .3}Q${x - r * 1.3} ${hy - r * 1.5} ${x} ${hy - r * 1.35}Q${x + r * 1.3} ${hy - r * 1.5} ${x + r * 1.3} ${hy + r * .3}L${x + h * .2} ${hy + h * .45}L${x - h * .2} ${hy + h * .45}Z" fill="${f}"/>` : ""); };
+  const angel = (id, x, b, h, op = 1) => glow(id, x, b - h * .55, h * .95, "#FFF1C2", .55 * op) +
+    `<g opacity="${op}"><path d="M${x - h * .05} ${b - h * .78}Q${x - h * .55} ${b - h * 1.05} ${x - h * .62} ${b - h * .55}Q${x - h * .4} ${b - h * .62} ${x - h * .1} ${b - h * .5}Z" fill="#FFF6DA" opacity=".85"/><path d="M${x + h * .05} ${b - h * .78}Q${x + h * .55} ${b - h * 1.05} ${x + h * .62} ${b - h * .55}Q${x + h * .4} ${b - h * .62} ${x + h * .1} ${b - h * .5}Z" fill="#FFF6DA" opacity=".85"/>` +
+    person(x, b, h, { fill: "#FFFBEF" }) + `<ellipse cx="${x}" cy="${b - h * 1.0}" rx="${h * .09}" ry="${h * .025}" fill="none" stroke="#FFE08A" stroke-width="${h * .015}"/></g>`;
+  const sheep = (x, b, s, f = "#2a2f45") => `<g fill="${f}"><ellipse cx="${x}" cy="${b - s * .55}" rx="${s * .8}" ry="${s * .45}"/><circle cx="${x - s * .5}" cy="${b - s * .8}" r="${s * .3}"/><circle cx="${x + s * .2}" cy="${b - s * .85}" r="${s * .32}"/><ellipse cx="${x + s * .85}" cy="${b - s * .7}" rx="${s * .22}" ry="${s * .16}" fill="${SIL}"/><rect x="${x - s * .5}" y="${b - s * .25}" width="${s * .1}" height="${s * .25}" fill="${SIL}"/><rect x="${x + s * .35}" y="${b - s * .25}" width="${s * .1}" height="${s * .25}" fill="${SIL}"/></g>`;
+  const donkey = (x, b, s) => `<g fill="${SIL}"><ellipse cx="${x}" cy="${b - s * .95}" rx="${s * .75}" ry="${s * .32}"/><path d="M${x + s * .55} ${b - s * 1.1}L${x + s * .95} ${b - s * 1.55}L${x + s * 1.2} ${b - s * 1.45}L${x + s * .8} ${b - s * .95}Z"/><path d="M${x + s * .95} ${b - s * 1.55}l-.05 -${s * .35} ${s * .12} ${s * .3}Z"/><rect x="${x - s * .6}" y="${b - s * .8}" width="${s * .12}" height="${s * .8}"/><rect x="${x - s * .35}" y="${b - s * .8}" width="${s * .12}" height="${s * .8}"/><rect x="${x + s * .3}" y="${b - s * .8}" width="${s * .12}" height="${s * .8}"/><rect x="${x + s * .52}" y="${b - s * .8}" width="${s * .12}" height="${s * .8}"/></g>`;
+  const camel = (x, b, s) => `<g fill="${SIL}"><ellipse cx="${x}" cy="${b - s * 1.25}" rx="${s * .75}" ry="${s * .3}"/><ellipse cx="${x - s * .05}" cy="${b - s * 1.5}" rx="${s * .35}" ry="${s * .28}"/><path d="M${x + s * .6} ${b - s * 1.3}Q${x + s * 1.0} ${b - s * 1.4} ${x + s * .95} ${b - s * 1.95}L${x + s * 1.25} ${b - s * 1.95}L${x + s * 1.1} ${b - s * 1.8}Q${x + s * 1.1} ${b - s * 1.2} ${x + s * .7} ${b - s * 1.1}Z"/>${[-.55, -.35, .35, .55].map((d) => `<rect x="${x + d * s}" y="${b - s * 1.1}" width="${s * .09}" height="${s * 1.1}"/>`).join("")}${person(x - s * .05, b - s * 1.62, s * .95)}</g>`;
+  const house = (x, b, w, h, lit) => `<rect x="${x}" y="${b - h}" width="${w}" height="${h}" fill="${SIL}"/>` + (lit ? `<rect x="${x + w * .4}" y="${b - h * .6}" width="${w * .18}" height="${h * .22}" rx="2" fill="#FFCF6B" opacity=".9"/>` : "");
+  const sky = (id, top, bot) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+
+  const ART = {
+    promise: () => sky("s1", "#05060f", "#1a1b3d") + stars(140, 300, 11) + star("g1", 560, 120, 9) +
+      `<path d="M0 360Q160 300 320 340T640 320T800 335V450H0Z" fill="#0b0d1c"/><path d="M0 400Q200 355 420 390T800 380V450H0Z" fill="${SIL}"/>` +
+      person(230, 352, 92, { staff: -1, reach: 1 }) + `<path d="M268 280l40 -22" stroke="#E9B949" stroke-width="1.5" stroke-dasharray="3 6" opacity=".6"/>`,
+    mary: () => sky("s2", "#0d0b1f", "#221a3d") + glow("g2a", 520, 200, 300, "#FFE9A8", .25) +
+      `<path d="M80 60h260v300H80z" fill="#0f1230"/><path d="M110 330V150a100 100 0 0 1 200 0v180z" fill="#1b2150"/>` + stars(30, 300, 3).replace(/<circle/g, '<circle clip-path="url(#win)"') +
+      `<clipPath id="win"><path d="M110 330V150a100 100 0 0 1 200 0v180z"/></clipPath><rect x="0" y="360" width="${W}" height="90" fill="${SIL}"/>` +
+      kneel(330, 362, 120, { veil: true }) + angel("g2b", 560, 362, 210),
+    joseph: () => sky("s3", "#04050d", "#141634") + stars(110, 260, 21) + glow("g3", 470, 140, 170, "#b9a8ff", .35) +
+      angel("g3b", 470, 260, 150, .55) + `<rect x="0" y="330" width="${W}" height="120" fill="${SIL}"/><rect x="180" y="318" width="420" height="16" rx="6" fill="#141833"/>` +
+      `<g fill="#1d2244"><ellipse cx="240" cy="306" rx="26" ry="22"/><path d="M262 300Q400 270 560 298L560 322L262 322Z"/></g><path d="M300 330h0" />`,
+    road: () => sky("s4", "#0a0a22", "#3b2a4d") + stars(90, 200, 5) + star("g4", 640, 90, 6) +
+      `<path d="M0 300Q220 250 450 280T800 270V450H0Z" fill="#141532"/>` +
+      house(520, 282, 60, 50, true) + house(585, 286, 44, 66, false) + house(632, 282, 70, 40, true) + `<circle cx="603" cy="222" r="20" fill="${SIL}"/>` + house(705, 280, 50, 56, true) +
+      `<path d="M0 370Q300 330 520 360T800 352V450H0Z" fill="${SIL}"/><path d="M90 450Q300 380 520 362" stroke="#2a2440" stroke-width="10" fill="none"/>` +
+      donkey(270, 372, 52) + kneel(282, 318, 58, { veil: true }) + person(190, 378, 112, { staff: 1 }),
+    manger: () => sky("s5", "#04050e", "#171a3a") + stars(80, 160, 9) + star("g5", 400, 46, 8) + `<path d="M400 80L400 250" stroke="#FFE9A8" stroke-width="1" opacity=".35"/>` +
+      `<path d="M150 140L400 70L650 140L650 160L400 92L150 160Z" fill="${SIL}"/><rect x="170" y="150" width="14" height="240" fill="${SIL}"/><rect x="616" y="150" width="14" height="240" fill="${SIL}"/>` +
+      glow("g5b", 400, 330, 170, "#FFD98A", .55) + `<rect x="0" y="390" width="${W}" height="60" fill="${SIL}"/>` +
+      `<path d="M345 322h110l-18 50h-74z" fill="#2b2214"/><path d="M340 322h120" stroke="#c9a24a" stroke-width="6" stroke-linecap="round"/><ellipse cx="400" cy="312" rx="30" ry="13" fill="#FFF3D6"/><circle cx="378" cy="308" r="9" fill="#FFF3D6"/>` +
+      `<path d="M352 372l-10 18M448 372l10 18" stroke="#2b2214" stroke-width="6"/>` + kneel(290, 390, 96, { veil: true }) + person(520, 390, 150, { staff: 1 }) + donkey(610, 390, 30) + sheep(230, 390, 26),
+    shepherds: () => sky("s6", "#060714", "#1c2042") + glow("g6", 400, 120, 360, "#FFF1C2", .4) + stars(60, 160, 17) +
+      angel("a1", 400, 210, 150) + angel("a2", 220, 150, 80, .6) + angel("a3", 590, 150, 80, .6) + angel("a4", 110, 110, 50, .4) + angel("a5", 700, 105, 50, .4) +
+      `<path d="M0 360Q260 315 520 345T800 330V450H0Z" fill="${SIL}"/>` + person(250, 366, 110, { staff: -1, reach: 1 }) + kneel(330, 366, 70) + person(560, 358, 104, { staff: 1, reach: -1 }) +
+      sheep(140, 380, 28) + sheep(430, 372, 24) + sheep(660, 372, 26) + sheep(730, 384, 22),
+    wisemen: () => sky("s7", "#0a0820", "#3a2246") + stars(130, 260, 31) + star("g7", 600, 80, 10) +
+      `<path d="M0 340Q180 300 380 330T800 300V450H0Z" fill="#1a1430"/><path d="M0 395Q260 350 500 380T800 370V450H0Z" fill="${SIL}"/>` +
+      camel(200, 400, 60) + camel(330, 390, 54) + camel(450, 384, 48),
+    cross: () => sky("s8", "#0d1030", "#c9794a") + glow("g8", 400, 330, 360, "#FFD98A", .6) + stars(40, 120, 41) +
+      `<circle cx="400" cy="350" r="70" fill="#FFE3A3" opacity=".9"/><path d="M0 340Q220 280 400 300T800 320V450H0Z" fill="#120f22"/>` +
+      `<rect x="392" y="150" width="16" height="170" fill="${SIL}"/><rect x="352" y="190" width="96" height="14" fill="${SIL}"/>` +
+      `<path d="M0 395Q300 350 560 380T800 372V450H0Z" fill="${SIL}"/><path d="M620 388a40 40 0 0 1 80 0z" fill="#0a0812"/><circle cx="700" cy="378" r="18" fill="#2a2240"/>`,
+  };
+  const svg = (k, title) => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><defs></defs>${ART[k]()}</svg>`;
+
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ALT = { promise: "A prophet on a hilltop at night points to a bright star rising.", mary: "Mary kneels by a window as the angel Gabriel appears in light.", joseph: "Joseph sleeps while an angel appears in a dream.", road: "Joseph walks beside Mary on a donkey toward the lights of Bethlehem.", manger: "Mary and Joseph beside the manger where the baby Jesus lies, under a bright star.", shepherds: "Shepherds and sheep on a hillside as the sky fills with angels.", wisemen: "Three wise men on camels follow the star across the desert.", cross: "A cross on a hill at sunrise beside the empty tomb." };
+  document.getElementById("story").innerHTML = SCENES.map((s, i) => `
+    <section class="scene" id="${s.id}">
+      <div class="art">${svg(s.art, ALT[s.art])}</div>
+      <div class="eyebrow">Scene ${i + 1} of ${SCENES.length}</div>
+      <h2>${esc(s.title)}</h2>
+      ${s.text.map((p) => `<p>${esc(p)}</p>`).join("")}
+      ${s.verses.map(([v, ref]) => `<blockquote>${esc(v)}<cite>${esc(ref)}</cite></blockquote>`).join("")}
+    </section>`).join("") + `
+    <section class="close">
+      <div class="eyebrow">Merry Christmas</div>
+      <h2>The true Light</h2>
+      <p>As the lights shine and the music plays tonight, remember the true Light who came into the world. Jesus came for you.</p>
+      <p>If you would like to talk about what it means to follow Him, we would love to hear from you. And if you don’t have a church home, visit a Bible-believing church near you this Christmas.</p>
+      <div class="btns"><a class="btn p" href="mailto:hello@sevans.io?subject=The%20Christmas%20story">Talk with us</a><a class="btn" href="/xlights/#playlist">Back to the playlist</a></div>
+    </section>
+    <p class="note">Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.<br> Illustrations drawn for the Blossom Time Show.</p>`;
+  document.getElementById("toc").innerHTML = SCENES.map((s, i) => `<a href="#${s.id}">${i + 1}. ${esc(s.title)}</a>`).join("");
+})();
+</script>
+</body>
+</html>
