@@ -106,6 +106,20 @@
   .playlist b { font-family: var(--head); font-weight: 600; display: block; }
   .playlist small { color: var(--muted); font-size: 14px; }
   .empty { text-align: center; color: var(--muted); }
+  .playlist li .req { margin-left: auto; flex: none; font: 600 13px var(--head); color: var(--text, #F5F7FA); background: rgba(233,185,73,.12); border: 1px solid rgba(233,185,73,.45); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+  .playlist li > div { min-width: 0; }
+  .reqdlg { max-width: 420px; width: calc(100% - 32px); border: 1px solid #2b3150; border-radius: 18px; background: #12162a; color: #F5F7FA; padding: 24px; }
+  .reqdlg::backdrop { background: rgba(5,6,12,.7); }
+  .reqdlg h3 { margin: 0 0 6px; font-family: var(--head); }
+  .reqdlg p { color: #c9cfdc; }
+  .reqdlg .song { font-weight: 600; color: #F5F7FA; }
+  .reqdlg label { display: block; font-size: 14px; color: #9aa3b8; margin: 12px 0 4px; }
+  .reqdlg input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b3150; background: #0B0D17; color: #F5F7FA; font: inherit; }
+  .reqdlg .btn { width: 100%; margin-top: 14px; justify-content: center; }
+  .reqdlg .code { font: 600 30px var(--head); letter-spacing: .08em; color: var(--gold); margin: 6px 0; }
+  .reqdlg .status { font-weight: 600; color: #7ee2a8; }
+  .reqdlg .err { color: #fca5a5; font-size: 14px; margin-top: 8px; }
+  .reqdlg .x { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: #9aa3b8; font-size: 26px; cursor: pointer; }
   .playlist li.playing { border-color: rgba(60,207,126,.45); background: rgba(60,207,126,.07); }
   .playlist li em { font-style: normal; font-size: 12px; font-family: var(--head); letter-spacing: .08em; text-transform: uppercase; color: #7ee2a8; border: 1px solid rgba(60,207,126,.4); border-radius: 999px; padding: 2px 8px; margin-left: 10px; vertical-align: 2px; }
 
@@ -193,6 +207,7 @@
     </div>
     <ol class="playlist" data-songs></ol>
     <p class="empty" data-songs-empty>This year&rsquo;s playlist is coming soon.</p>
+    <p class="sub" data-req-note hidden style="text-align:center;margin-top:18px">Want to hear a favorite? Tap <b>☕ Request</b>, buy us a coffee, and it plays right after the current song.</p>
   </div>
 </section>
 
@@ -210,6 +225,26 @@
   </div>
 </section>
 </main>
+
+<dialog id="reqDialog" class="reqdlg" aria-labelledby="reqTitle">
+  <div id="reqStep1">
+    <h3 id="reqTitle">Request this song</h3>
+    <p class="song" id="reqSong"></p>
+    <p>Buy us a coffee and it plays right after the current song. Thank you for supporting the show!</p>
+    <label for="reqName">Your first name (optional, shown on the playlist)</label>
+    <input id="reqName" maxlength="30" autocomplete="given-name">
+    <div class="err" id="reqErr" role="alert"></div>
+    <button type="button" class="btn primary" id="reqGo">Get my request code</button>
+  </div>
+  <div id="reqStep2" hidden>
+    <h3>Your request code</h3>
+    <p class="code" id="reqCode"></p>
+    <p>Put this code in your coffee's message so we know which song you picked.</p>
+    <a class="btn primary" id="reqCoffee" href="#" target="_blank" rel="noopener">Buy us a coffee ☕</a>
+    <p class="status" id="reqStatus" role="status"></p>
+  </div>
+  <button type="button" class="x" id="reqClose" aria-label="Close">×</button>
+</dialog>
 
 <footer class="site">
   <div class="wrap">
@@ -246,16 +281,21 @@
   if (S.first && S.last) { const p = $('[data-season]'); p.textContent = 'Running ' + day(S.first) + ' to ' + day(S.last) + '.'; p.hidden = false; }
 
   let shown = '';
+  // Hepta Show Sync's live info (playlist from FPP, what's playing, song requests): /xlights/api/show/<show>
+  let hs = null;
   function render(feed) {
+    if (hs && hs.live && (!feed || !feed.live)) feed = { ...(feed || {}), live: true, on: true, nowPlaying: hs.timeline && hs.timeline.title ? { title: hs.timeline.title, artist: hs.timeline.artist } : null };
     const live = !!(feed && feed.live);
     const sched = ((feed && feed.schedule && feed.schedule.length) ? feed.schedule : (Array.isArray(cfg.schedule) ? cfg.schedule : [])).filter((x) => x.start && x.end);
-    const songs = (feed && feed.songs && feed.songs.length) ? feed.songs : (Array.isArray(cfg.songs) ? cfg.songs : []);
+    const hsSongs = hs && hs.playlist && hs.playlist.length ? hs.playlist : null;
+    const songs = hsSongs || ((feed && feed.songs && feed.songs.length) ? feed.songs : (Array.isArray(cfg.songs) ? cfg.songs : []));
+    const reqOpen = !!(hs && hs.requests && hs.requests.coffee);
     const P = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
     const today = `${P.year}-${P.month}-${P.day}`, now = P.hour + ':' + P.minute;
     const inBlock = (x) => x.start <= x.end ? now >= x.start && now < x.end : now >= x.start || now < x.end;
     const inSeason = !(S.first && S.last) || (today >= S.first && today <= S.last);
     const current = inSeason ? sched.find(inBlock) : null;
-    const key = JSON.stringify([sched, songs, live && feed.on, live && feed.nowPlaying, current && current.start]);
+    const key = JSON.stringify([sched, songs, live && feed.on, live && feed.nowPlaying, current && current.start, hs && hs.requests]);
     if (key === shown) return; shown = key;
 
     // schedule
@@ -276,9 +316,17 @@
       const t = typeof x === 'string' ? x : x.title, li = el('li'), d = el('div'), b = el('b', t); d.append(b);
       if (x.artist) d.append(el('small', x.artist));
       if (np && t === np) { li.className = 'playing'; b.append(el('em', 'Playing')); }
-      li.append(d); ol.append(li);
+      li.append(d);
+      const queued = reqOpen && (hs.requests.queue || []).find((q) => q.title === t);
+      if (queued) b.append(el('em', 'Requested'));
+      else if (reqOpen && x.file && !(np && t === np)) {
+        const rb = el('button', '☕ Request', 'req'); rb.type = 'button';
+        rb.onclick = () => openRequest(x); li.append(rb);
+      }
+      ol.append(li);
     }
     $('[data-songs-empty]').hidden = songs.length > 0;
+    $('[data-req-note]').hidden = !reqOpen;
 
     // the card at the top
     const shows = sched.filter((x) => x.music !== false), st = $('[data-status]');
@@ -300,8 +348,39 @@
 
   let feed = null;
   render(null);
+  const slug = L.show || 'blossom-time';
+  const refreshHs = () => fetch(`/xlights/api/show/${slug}`, { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j) hs = j; render(feed); }).catch(() => {});
   const refresh = () => fetch('/xlights/show/api/show', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && (j.live || (j.songs && j.songs.length))) feed = j; render(feed); }).catch(() => render(feed));
-  refresh(); setInterval(refresh, 60000);
+  refresh(); refreshHs(); setInterval(refresh, 60000); setInterval(refreshHs, 20000);
+
+  // ---------------------------------------------------------------- song requests: buy a coffee, pick the next song
+  const dlg = $('#reqDialog');
+  let reqPoll = 0;
+  function openRequest(song) {
+    clearInterval(reqPoll);
+    $('#reqSong').textContent = song.title + (song.artist ? ' · ' + song.artist : '');
+    $('#reqStep1').hidden = false; $('#reqStep2').hidden = true; $('#reqErr').textContent = '';
+    $('#reqGo').disabled = false;
+    $('#reqGo').onclick = async () => {
+      $('#reqGo').disabled = true; $('#reqErr').textContent = '';
+      const r = await fetch(`/xlights/api/show/${slug}/request`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: song.file, name: $('#reqName').value.trim() }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok) { $('#reqErr').textContent = j.error || 'Requests are closed right now.'; $('#reqGo').disabled = false; return; }
+      $('#reqCode').textContent = j.code;
+      $('#reqCoffee').href = j.coffee;
+      $('#reqStep1').hidden = true; $('#reqStep2').hidden = false;
+      $('#reqStatus').textContent = 'Waiting for your coffee…';
+      reqPoll = setInterval(async () => {
+        const s2 = await fetch(`/xlights/api/show/${slug}/request/${j.id}`, { cache: 'no-store' }).then((x) => x.ok ? x.json() : null).catch(() => null);
+        if (!s2) return;
+        const m = { waiting: 'Waiting for your coffee…', approved: 'Thank you! Your song is coming up' + (s2.position > 1 ? ' (#' + s2.position + ' in line)' : ' next') + '.', queued: 'Thank you! Your song plays right after this one.', played: 'Your song is playing now. Enjoy!', declined: "Sorry, we couldn't play that one tonight." }[s2.status];
+        if (m) $('#reqStatus').textContent = m;
+        if (s2.status === 'played' || s2.status === 'declined') clearInterval(reqPoll);
+      }, 5000);
+    };
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  $('#reqClose').onclick = () => { clearInterval(reqPoll); dlg.close ? dlg.close() : dlg.removeAttribute('open'); };
 })();
 </script>
 <script src="/xlights/sdk/hepta-sync.js"></script>

@@ -418,8 +418,9 @@ export class Show {
     this.env = env;
     this.tz = env.SYNC_TZ || "America/Los_Angeles";
     ctx.blockConcurrencyWhile(async () => {
-      const got = await ctx.storage.get(["timeline", "info", "stats", "display", "events", "account"]);
+      const got = await ctx.storage.get(["timeline", "info", "stats", "display", "events", "account", "requests"]);
       this.account = got.get("account") || null;
+      this.requests = got.get("requests") || [];
       this.timeline = got.get("timeline") || { status: "idle", seq: 0 };
       this.info = got.get("info") || { playlist: [], showTimes: [] };
       this.stats = got.get("stats") || {};
@@ -586,6 +587,23 @@ export class Show {
   }
   // "live" = FPP is connected and a song is playing right now; the live camera is only shared then
   liveNow() { return this.online() && this.timeline.status === "playing"; }
+  // song requests: "buy me a coffee, pick a song" - open while the show is playing and the owner has switched them on
+  requestsOpen() { return !!this.display.requests && !!this.display.coffee && this.liveNow(); }
+  async saveRequests() {
+    const now = Date.now();
+    // keep the last day of requests, at most 60
+    this.requests = this.requests.filter((r) => now - r.created < 864e5).slice(-60);
+    await this.ctx.storage.put("requests", this.requests);
+  }
+  reqView(r) { return { id: r.id, code: r.code, title: r.title, artist: r.artist, file: r.file, name: r.name, status: r.status, created: r.created, paidBy: r.paidBy || "", position: r.status === "approved" || r.status === "queued" ? this.requests.filter((x) => x.status === "approved" || x.status === "queued").indexOf(r) + 1 : 0 }; }
+  async approve(r, by) {
+    if (r.status !== "waiting") return false;
+    r.status = "approved"; r.paidBy = by; r.approvedAt = Date.now();
+    await this.saveRequests();
+    await this.event("request", `Song request approved: ${r.title}${r.name ? " for " + r.name : ""}`);
+    this.broadcast({ type: "info", show: this.publicInfo(this.slugSeen || "") });
+    return true;
+  }
 
   publicInfo(slug) {
     const d = this.publicDisplay();
@@ -601,6 +619,7 @@ export class Show {
       nextShow: this.info.nextShow || null,
       sourceOnline: this.online(),
       code: this.display.code || "",   // printed on yard signs anyway
+      requests: this.requestsOpen() ? { coffee: this.display.coffee || "", queue: this.requests.filter((r) => r.status === "approved" || r.status === "queued").map((r) => ({ title: r.title, name: r.name })) } : null,
       live: this.liveNow(),
       camera: this.liveNow() && this.display.camera ? this.display.camera : "",
       listeners: this.listeners(),
@@ -622,6 +641,7 @@ export class Show {
     const p = url.pathname;
     const slug = request.headers.get("X-Hepta-Show") || "";
     const owner = () => this.isOwner(request, slug);
+    if (slug) this.slugSeen = slug;
     if (p.startsWith("/admin/")) return request.headers.get(INTERNAL_HEADER) === "1" ? this.admin(p, request, slug) : err(404, "not found");
     if (!this.known(slug)) return err(404, "no such show");
     if (p === "/auth") return (await owner()) ? json({ ok: true }) : err(401, "show key required");
@@ -702,7 +722,11 @@ export class Show {
       }
       this.timeline = next;
       await this.ctx.storage.put("timeline", next);
-      if (next.status === "playing" && next.file && (prev.file !== next.file || prev.status === "idle")) await this.countSong(next.file);
+      if (next.status === "playing" && next.file && (prev.file !== next.file || prev.status === "idle")) {
+        await this.countSong(next.file);
+        const done = this.requests.find((r) => (r.status === "queued" || r.status === "approved") && r.file === next.file);
+        if (done) { done.status = "played"; done.playedAt = now; await this.saveRequests(); }
+      }
       this.broadcast({ type: "timeline", timeline: this.named(next) });
       return json({ ok: true, changed: true, listeners: this.listeners() });
     }
@@ -753,7 +777,7 @@ export class Show {
 
     // ---- owner dashboard ----
     if (p === "/display") {
-      if (request.method === "GET") return json({ ...this.publicDisplay(), ...(await owner() ? { camera: this.display.camera || "", code: this.display.code || "", lat: this.display.lat ?? null, lng: this.display.lng ?? null, radiusM: this.display.radiusM || 805, autofill: this.display.autofill !== false } : {}) });
+      if (request.method === "GET") return json({ ...this.publicDisplay(), ...(await owner() ? { requests: !!this.display.requests, coffee: this.display.coffee || "", bmcSecret: this.display.bmcSecret ? "********" : "", camera: this.display.camera || "", code: this.display.code || "", lat: this.display.lat ?? null, lng: this.display.lng ?? null, radiusM: this.display.radiusM || 805, autofill: this.display.autofill !== false } : {}) });
       if (request.method !== "POST") return err(405, "GET or POST");
       if (!(await owner())) return err(401, "show key required");
       const b = await request.json().catch(() => ({}));
@@ -766,6 +790,9 @@ export class Show {
       for (const k of ["public", "autofill", "presets"]) if (k in b) D[k] = !!b[k];
       // FM transmitter frequency for car radios (e.g. "88.5 FM"), and a live camera page (https only: UniFi share link, YouTube live...)
       if ("fm" in b) D.fm = clipText(String(b.fm || "").replace(/\s*fm$/i, "").trim(), 12) ? clipText(String(b.fm).replace(/\s*fm$/i, "").trim(), 12) + " FM" : "";
+      if ("requests" in b) D.requests = !!b.requests;
+      if ("coffee" in b) D.coffee = /^https:\/\/[^\s"'<>]+$/.test(String(b.coffee || "").trim()) ? clipText(String(b.coffee).trim(), 200) : "";
+      if ("bmcSecret" in b && b.bmcSecret !== "********") D.bmcSecret = clipText(String(b.bmcSecret || "").trim(), 200);
       if ("camera" in b) D.camera = /^https:\/\/[^\s"'<>]+$/.test(String(b.camera || "").trim()) ? clipText(String(b.camera).trim(), 300) : "";
       if ("photo" in b) D.photo = Number(b.photo) || 0;
       if (b.code === "new") {
@@ -776,7 +803,71 @@ export class Show {
       await this.event("display", "Display details updated");
       await this.register(slug);
       this.broadcast({ type: "info", show: this.publicInfo(slug) });
-      return json({ ok: true, display: { ...this.publicDisplay(), camera: D.camera || "", code: D.code || "", lat: D.lat ?? null, lng: D.lng ?? null, radiusM: D.radiusM || 805, autofill: D.autofill !== false } });
+      return json({ ok: true, display: { ...this.publicDisplay(), requests: !!D.requests, coffee: D.coffee || "", bmcSecret: D.bmcSecret ? "********" : "", camera: D.camera || "", code: D.code || "", lat: D.lat ?? null, lng: D.lng ?? null, radiusM: D.radiusM || 805, autofill: D.autofill !== false } });
+    }
+
+    // ---------------------------------------------------------------- song requests
+    if (p === "/request" && request.method === "POST") {
+      if (!this.requestsOpen()) return err(409, "requests are closed right now - they open while the show is playing");
+      const b = await request.json().catch(() => ({}));
+      const file = cleanMediaName(b.file || "");
+      const song = (this.info.playlist || []).find((x) => x.file === file);
+      if (!song) return err(400, "pick a song from tonight's playlist");
+      const ip = await sha256Hex(request.headers.get("CF-Connecting-IP") || "local");
+      const waiting = this.requests.filter((r) => r.status === "waiting");
+      if (waiting.length >= 40) return err(429, "lots of requests right now - try again in a few minutes");
+      if (waiting.filter((r) => r.ip === ip).length >= 3) return err(429, "you already have requests waiting for a coffee");
+      const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "SONG-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (x) => A[x % A.length]).join("");
+      const n = this.named(song);
+      const r = { id: randomToken("", 12), code, file, title: n.title, artist: n.artist, name: clipText(b.name, 30), status: "waiting", created: Date.now(), ip };
+      this.requests.push(r);
+      await this.saveRequests();
+      return json({ ...this.reqView(r), coffee: this.display.coffee });
+    }
+    const rq = p.match(/^\/request\/([a-z0-9]{12})$/);
+    if (rq && request.method === "GET") {
+      const r = this.requests.find((x) => x.id === rq[1]);
+      return r ? json(this.reqView(r)) : err(404, "request not found");
+    }
+    // Buy Me a Coffee webhook: HMAC-SHA256 of the raw body with the show's webhook secret; a coffee whose message
+    // contains a waiting request's code approves it
+    if (p === "/coffee" && request.method === "POST") {
+      const raw = await request.text();
+      const secret = this.display.bmcSecret || "";
+      if (!secret) return err(404, "not set up");
+      const sig = (request.headers.get("x-signature-sha256") || request.headers.get("x-bmc-signature") || request.headers.get("x-signature") || "").trim().toLowerCase().replace(/^sha256=/, "");
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const mac = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (!sig || !safeEqual(sig, mac)) { await this.event("request", "A coffee webhook was refused (signature did not match)"); return err(401, "bad signature"); }
+      const codes = (raw.toUpperCase().match(/SONG-[A-Z2-9]{4}/g) || []);
+      let body = {}; try { body = JSON.parse(raw); } catch {}
+      const d = body.data || body.response || {};
+      const who = clipText(d.supporter_name || d.payer_name || d.supporter_email || "a supporter", 40);
+      let n = 0;
+      for (const c of codes) { const r = this.requests.find((x) => x.code === c && x.status === "waiting"); if (r && (await this.approve(r, "Coffee from " + who))) n++; }
+      if (!n) await this.event("request", `Coffee from ${who} - no song request code in the message`);
+      return json({ ok: true, approved: n });
+    }
+    if (p === "/requests" && request.method === "GET") {
+      if (!(await owner())) return err(401, "show key required");
+      return json({ requests: this.requests.slice().reverse().map((r) => this.reqView(r)), open: this.requestsOpen() });
+    }
+    const ro = p.match(/^\/requests\/([a-z0-9]{12})$/);
+    if (ro && request.method === "POST") {
+      if (!(await owner())) return err(401, "show key required");
+      const b = await request.json().catch(() => ({}));
+      const r = this.requests.find((x) => x.id === ro[1]);
+      if (!r) return err(404, "request not found");
+      if (b.status === "approved") await this.approve(r, "Approved by the show");
+      else if (b.status === "declined" && r.status !== "played") { r.status = "declined"; await this.saveRequests(); }
+      else if (b.status === "queued" && r.status === "approved") { r.status = "queued"; r.queuedAt = Date.now(); await this.saveRequests(); }
+      return json({ ok: true, request: this.reqView(r) });
+    }
+    // the FPP plugin asks for the next paid request to queue after the current song
+    if (p === "/requests/next" && request.method === "GET") {
+      if (!(await owner())) return err(401, "show key required");
+      const r = this.requests.find((x) => x.status === "approved");
+      return json({ request: r ? this.reqView(r) : null });
     }
 
     if (p === "/stats") {

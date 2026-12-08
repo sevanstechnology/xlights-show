@@ -98,7 +98,7 @@
   async function loadFiles() { const r = await authed("/media").catch(() => null); if (r && r.ok) S.files = (await r.json()).files || []; }
 
   // ---------------------------------------------------------------- shell
-  const ROUTES = { display: viewDisplay, tracks: viewTracks, devices: viewDevices, stats: viewStats, usage: viewUsage, billing: viewBilling, signs: viewSigns, settings: viewSettings };
+  const ROUTES = { display: viewDisplay, requests: viewRequests, tracks: viewTracks, devices: viewDevices, stats: viewStats, usage: viewUsage, billing: viewBilling, signs: viewSigns, settings: viewSettings };
   let current = "";
   function route() {
     const r = (location.hash || "#display").slice(1).split("?")[0];
@@ -589,6 +589,46 @@
   bind.usage = () => { $("refresh").onclick = async () => { await Promise.all([loadShow(), loadStats()]); render(); toast("Updated"); }; };
 
   // ---------------------------------------------------------------- billing, signs, settings
+  // ---------------------------------------------------------------- song requests ("buy me a coffee, pick a song")
+  async function loadRequests() { const r = await authed("/requests").catch(() => null); if (r && r.ok) S.requests = await r.json(); }
+  function viewRequests() {
+    if (!S.requests) { S.requests = { requests: [] }; loadRequests().then(() => render(true)); }
+    const d = S.display || {}, R = (S.requests && S.requests.requests) || [];
+    const hook = `${location.origin}${API}/coffee`;
+    const badge = (st) => ({ waiting: '<span class="badge">Waiting for coffee</span>', approved: '<span class="badge good">Paid · up next</span>', queued: '<span class="badge good">Queued on FPP</span>', played: '<span class="badge">Played</span>', declined: '<span class="badge">Declined</span>' }[st] || st);
+    const open = d.requests && d.coffee;
+    return `
+    <div class="page-head"><div><h1>Song requests</h1><div class="sub">Visitors buy you a coffee and pick a song from tonight's playlist; it plays right after the current song.</div></div></div>
+    <div class="card" style="margin-bottom:18px">
+      <div class="row" style="justify-content:space-between;gap:14px;flex-wrap:wrap"><div><h2>Requests are ${open ? (S.show && S.show.sourceOnline ? "on" : "on (they open when the show is playing)") : "off"}</h2>
+        <p class="muted" style="margin:4px 0 0">When on, every song in the playlist on your show page gets a "Request" button while the show is playing.</p></div>
+        <label class="row" style="gap:8px"><input type="checkbox" id="rqOn" ${d.requests ? "checked" : ""}> Take song requests</label></div>
+      <div class="field" style="margin-top:14px"><label class="lbl" for="rqCoffee">Your Buy Me a Coffee page</label><input type="url" id="rqCoffee" placeholder="https://buymeacoffee.com/yourname" value="${esc(d.coffee || "")}"></div>
+      <div class="field"><label class="lbl" for="rqSecret">Buy Me a Coffee webhook secret (optional, approves requests by itself)</label><input type="password" id="rqSecret" placeholder="${d.bmcSecret ? "saved - type a new one to replace it" : "paste the secret from Buy Me a Coffee"}" autocomplete="off"></div>
+      <div class="hint" style="margin-bottom:12px">In Buy Me a Coffee, add a webhook for new supporters with this address: <span class="mono" style="word-break:break-all">${esc(hook)}</span>. Each request gets a code like <span class="mono">SONG-AB12</span>; when a coffee's message contains it, the request is approved and FPP plays the song next. Without the webhook, approve requests here.</div>
+      <button class="btn primary" id="rqSave">Save</button>
+    </div>
+    <div class="card"><h2>Tonight's requests</h2>
+      ${R.length ? `<div style="display:grid;gap:10px;margin-top:10px">${R.map((r) => `<div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div><b>${esc(r.title)}</b>${r.artist ? ` <span class="muted">· ${esc(r.artist)}</span>` : ""}<div class="muted" style="font-size:.85rem">${esc(r.name || "A visitor")} · <span class="mono">${esc(r.code)}</span> · ${new Date(r.created).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}${r.paidBy ? " · " + esc(r.paidBy) : ""}</div></div>
+        <div class="row" style="gap:8px">${badge(r.status)}${r.status === "waiting" ? `<button class="btn sm primary" data-rq="${r.id}" data-st="approved">Approve</button>` : ""}${r.status === "waiting" || r.status === "approved" ? `<button class="btn sm" data-rq="${r.id}" data-st="declined">Decline</button>` : ""}</div></div>`).join("")}</div>`
+        : `<p class="muted">No requests yet tonight.</p>`}
+    </div>`;
+  }
+  bind.requests = () => {
+    $("rqSave").onclick = async () => {
+      const patch = { requests: $("rqOn").checked, coffee: $("rqCoffee").value.trim() };
+      if ($("rqSecret").value.trim()) patch.bmcSecret = $("rqSecret").value.trim();
+      if (patch.requests && !patch.coffee) { toast("Add your Buy Me a Coffee page first"); return; }
+      await saveDisplay(patch, "Song requests saved");
+    };
+    document.querySelectorAll("[data-rq]").forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      const r = await authed("/requests/" + b.dataset.rq, { method: "POST", json: { status: b.dataset.st } });
+      if (!r.ok) toast("Couldn't update the request");
+      await loadRequests(); render(true);
+    });
+  };
+
   function viewBilling() {
     if (!isOriginal()) {
       const p = (S.stats && S.stats.plan) || {};
@@ -700,7 +740,7 @@
     window.addEventListener("hashchange", route);
     route();
     runMatcher();
-    setInterval(async () => { await loadShow(); render(); }, 5000);
+    setInterval(async () => { await loadShow(); if (current === "requests") await loadRequests(); render(); }, 5000);
     setInterval(async () => { await loadStats(); render(); }, 20000);
     setInterval(async () => { await loadFiles(); }, 120000);
   }
