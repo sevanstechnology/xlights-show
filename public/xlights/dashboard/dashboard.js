@@ -452,7 +452,7 @@
           <button class="choice" data-add="cloud" aria-pressed="${addType === "cloud"}"><b>Cloud player</b><small>hosted playback for drone shows and fireworks · coming soon</small></button>
           <button class="choice" data-add="other" aria-pressed="${addType === "other"}"><b>xSchedule, Light-O-Rama, screen or timecode</b><small>connectors in development</small></button>
           ${addType === "local" ? `<label class="lbl" style="margin-top:6px">Plugin Manager address</label><div class="copy"><input type="text" readonly value="${PLUGIN_URL}" id="pluginUrl"><button class="btn sm" id="copyPlugin">${I("copy")}</button></div>
-            <div class="hint">FPP › Content Setup › Plugin Manager: paste, load, <b>Install</b>. Then enter show code <b class="mono">${SHOW}</b> and your show key.</div>`
+            <div class="hint">FPP › Content Setup › Plugin Manager: paste, load, <b>Install</b>. Then enter show code <b class="mono">${SHOW}</b> and your show key from <a href="https://my.sevans.io/#/showsync" target="_blank">my.sevans.io › Light shows</a>.</div>`
           : `<div class="note">${I("info")}<span>Not available yet. <a href="mailto:hello@sevans.io?subject=Hepta%20Sync%20${addType === "cloud" ? "cloud%20player" : "connectors"}">Tell us</a> what you'd use and we'll let you know.</span></div>`}
           <div class="mono" style="color:var(--gold);font-size:.76rem;margin-top:12px">// 1 of 1 source slots used</div>
         </div>
@@ -476,12 +476,12 @@
         <div class="note">${I("info")}<span>FPP only connects out to Hepta Show Sync, so it can't be changed from here. That keeps your show player off the internet.</span></div></div>
       <div class="d-foot"><button class="btn light" data-close>Done</button></div>`);
     $("keyDev").onclick = () => openModal(`
-      <div class="d-head"><div><h2>Change the show key</h2><p>For when a key may have leaked, or a helper no longer needs access.</p></div><button class="iconbtn" data-close aria-label="Close">${I("x")}</button></div>
+      <div class="d-head"><div><h2>Your show key</h2><p>Show keys live in your Sevans Account, like license keys.</p></div><button class="iconbtn" data-close aria-label="Close">${I("x")}</button></div>
       <div class="d-body"><ol style="padding-left:18px;color:var(--muted);display:grid;gap:8px;margin:4px 0">
-        <li>Make a new random key (a password manager is fine).</li>
-        <li>Put its SHA-256 in <span class="mono">UPDATE_KEY_SHA256</span> in the xlights-show repo's <span class="mono">wrangler.jsonc</span> and deploy.</li>
-        <li>Paste the new key into the Hepta Show Sync plugin and <span class="mono">sevans-show-sync.sh</span> on FPP, then sign in here again.</li></ol></div>
-      <div class="d-foot"><button class="btn light" data-close>Done</button></div>`);
+        <li>Open <b>my.sevans.io › Light shows</b>. Your show's key is on its card: <b>Show</b> or <b>Copy</b> it, or make a new one if it may have leaked.</li>
+        <li>Paste it into FPP › Content Setup › Hepta Show Sync › Connection (server <span class="mono">https://sevans.io/xlights</span>, show code <span class="mono">${esc(SHOW)}</span>) and Save.</li>
+        <li>A new key stops the old one at once, so update FPP right after.</li></ol></div>
+      <div class="d-foot"><a class="btn primary" href="https://my.sevans.io/#/showsync" target="_blank">Open my.sevans.io</a><button class="btn light" data-close>Done</button></div>`);
   };
 
   // ---------------------------------------------------------------- viewer stats
