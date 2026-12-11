@@ -143,3 +143,13 @@ select { background: #0a0c16; border: 1px solid var(--sd-line); color: var(--tex
 .sd-badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--sd-line); border-radius: 999px; padding: 6px 14px; font: 12px ui-monospace, Consolas, monospace; color: var(--muted); margin: 0 0 18px; }
 .sd-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--sd-green); }
 .sd-badge.closed i { background: var(--muted); }
+.sd-plugins { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 14px; }
+@media (max-width: 800px) { .sd-plugins { grid-template-columns: 1fr } }
+.sd-plugins h3 { margin: 8px 0 6px; }
+.sd-copy { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
+.sd-copy code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+/* site.css styles .btn on links; <button> elements also need the browser's own button background cleared */
+button.btn { font: inherit; font-weight: 600; cursor: pointer; }
+button.btn.ghost { background: transparent; color: var(--text); }
+button.btn:disabled { opacity: .55; cursor: default; }
+.sd-plugins > *, .sd-grid2 > *, .sd-stories > * { min-width: 0; }

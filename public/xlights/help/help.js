@@ -425,4 +425,11 @@
   });
   $$("input[name=kind]").forEach((r) => r.addEventListener("change", () => { $("#songField").hidden = !big(); }));
   $("#songField").hidden = true;
+
+  // ------------------------------------------------------------ plugin address copy buttons
+  $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("#" + b.dataset.copy).textContent); b.textContent = "Copied ✓"; }
+    catch { b.textContent = "Select and copy"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 2000);
+  }));
 })();

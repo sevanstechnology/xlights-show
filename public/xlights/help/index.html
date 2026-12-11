@@ -23,7 +23,7 @@
   <div class="wrap row">
     <a class="brand" href="https://sevans.io/" aria-label="Sevans Technology home"><img src="https://sevans.io/assets/sevans-logo-dark.svg" alt="Sevans Technology" width="382" height="120"></a>
     <nav id="nav" aria-label="Show Doctor">
-      <a href="/xlights/">The show</a><a href="#tools">Tools</a><a href="#workshop">Workshop</a><a href="#fixes">Real fixes</a><a href="#give">Say thanks</a>
+      <a href="/xlights/">The show</a><a href="#tools">Tools</a><a href="#workshop">Workshop</a><a href="#fixes">Real fixes</a><a href="#plugins">Plugins</a><a href="#give">Say thanks</a>
     </nav>
     <a class="btn primary sm" href="#workshop">Get help</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -227,6 +227,31 @@
     <div class="sd-card"><span class="sd-systag" style="color:#E9B949">Imports</span><h3>Bought sequences that didn't fit</h3><p class="sd-muted sd-small">Sequences from other people use their prop names, so imports came in blank.</p><p class="sd-fix"><b>Fix:</b> Claude builds the import mapping from their prop names to mine, one song at a time.</p></div>
     <div class="sd-card"><span class="sd-systag" style="color:#4cc9f0">Network</span><h3>Which controller is which?</h3><p class="sd-muted sd-small">A dozen controllers, and no idea which IP belonged to which prop.</p><p class="sd-fix"><b>Fix:</b> Each controller flashes in turn while a list is built of its name, IP and pixel count.</p></div>
   </div>
+</div>
+</section>
+
+<section id="plugins">
+<div class="wrap">
+  <div class="eyebrow">Free FPP plugins</div>
+  <h2>Two plugins from the Blossom Time Show</h2>
+  <p class="sd-sub">Things I built for my own show, packaged so yours can use them too. Both install from FPP's Plugin Manager: open <b>Content Setup → Plugin Manager</b> and paste the plugin's address.</p>
+  <div class="sd-plugins">
+    <div class="sd-card">
+      <span class="sd-systag" style="color:#3ddc97">FPP 10 · Home Assistant friendly</span>
+      <h3>Smart Home Tools</h3>
+      <p class="sd-muted sd-small">Smart lights and plugs in your shows and playlists, over your own network with no cloud: Kasa and Tapo, WiZ, WLED, Govee, LIFX, Hue, Twinkly, Shelly, Tasmota and Yeelight. It finds your devices, follows them when they get a new IP, and gives them channels xLights can sequence.</p>
+      <div class="sd-copy"><code id="pSmart">https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-smarthome-tools/main/pluginInfo.json</code><button class="btn ghost sm" type="button" data-copy="pSmart">Copy</button></div>
+      <div class="sd-row"><span class="sd-tag ok">Free</span><a href="https://github.com/sevanstechnology/fpp-plugin-smarthome-tools" rel="noopener">Guide and code on GitHub ↗</a></div>
+    </div>
+    <div class="sd-card">
+      <span class="sd-systag" style="color:#9d86ff">FPP 6+ · No app needed</span>
+      <h3>Hepta Show Sync</h3>
+      <p class="sd-muted sd-small">Your show's music on every phone in the audience, in step with the lights, right in the browser. No FM transmitter or speakers, and FPP only connects outward. It's what plays the music on this site's show page.</p>
+      <div class="sd-copy"><code id="pSync">https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json</code><button class="btn ghost sm" type="button" data-copy="pSync">Copy</button></div>
+      <div class="sd-row"><span class="sd-tag ok">Free for one house</span><a href="/xlights/sync/">How it works and plans ↗</a></div>
+    </div>
+  </div>
+  <p class="sd-small sd-muted">Stuck installing one? Ask the Troubleshooter above. It knows both.</p>
 </div>
 </section>
 
