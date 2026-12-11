@@ -75,7 +75,8 @@
           <div class="sd-axis"><span>ch 1</span><span id="axMid"></span><span id="axEnd"></span></div>
           <div class="sd-tablewrap">
           <table class="sd-table">
-            <thead><tr><th>Port</th><th>Prop</th><th>Pixels</th><th>Start ch</th><th>End ch</th><th></th><th></th></tr></thead>
+            <colgroup><col class="w-port"><col class="w-prop"><col class="w-px"><col class="w-start"><col class="w-end"><col class="w-tag"><col class="w-del"></colgroup>
+            <thead><tr><th>Port</th><th>Prop</th><th>Pixels</th><th>Start</th><th>End</th><th><span class="sr-only">Status</span></th><th><span class="sr-only">Remove</span></th></tr></thead>
             <tbody id="ports"></tbody>
           </table>
           </div>
@@ -292,5 +293,6 @@
 </footer>
 <script src="help.js" defer></script>
 <script src="https://sevans.io/assets/site.js" defer></script>
+<script src="/xlights/lights.js" defer></script>
 </body>
 </html>

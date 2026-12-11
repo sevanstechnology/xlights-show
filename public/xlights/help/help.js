@@ -124,11 +124,11 @@
       const s = bad.get(i), end = p.start + p.pixels * cpp() - 1, g = sugg.get(p.port + "|" + p.prop);
       const tag = s === "fix" ? '<span class="sd-tag fix">Overlap</span>' : s === "check" ? '<span class="sd-tag check">Gap</span>' : '<span class="sd-tag ok">OK</span>';
       return `<tr class="${s === "fix" ? "bad" : p.fixed ? "fixed" : ""}" data-i="${i}">
-        <td><input type="number" min="1" data-k="port" value="${p.port}" aria-label="Port"></td>
-        <td><span class="sd-sw" style="background:${COLORS[i % COLORS.length]}"></span><input class="prop" data-k="prop" maxlength="60" value="${esc(p.prop)}" aria-label="Prop name"></td>
-        <td><input type="number" min="1" data-k="pixels" value="${p.pixels}" aria-label="Pixels"></td>
-        <td><input type="number" min="1" data-k="start" value="${p.start}" aria-label="Start channel">${g && g.moved ? `<span class="sugg">→ ${g.suggestedStart}</span>` : ""}</td>
-        <td>${end}</td><td>${tag}</td><td><button class="x" type="button" data-del="${i}" aria-label="Remove port">×</button></td></tr>`;
+        <td class="c-port"><input type="number" min="1" data-k="port" value="${p.port}" aria-label="Port"></td>
+        <td class="c-prop"><span class="sd-sw" style="background:${COLORS[i % COLORS.length]}"></span><input class="prop" data-k="prop" maxlength="60" value="${esc(p.prop)}" aria-label="Prop name"></td>
+        <td class="c-px"><input type="number" min="1" data-k="pixels" value="${p.pixels}" aria-label="Pixels"></td>
+        <td class="c-start"><input type="number" min="1" data-k="start" value="${p.start}" aria-label="Start channel">${g && g.moved ? `<span class="sugg">→ ${g.suggestedStart}</span>` : ""}</td>
+        <td class="c-end"><span class="lbl">ends </span>${end}</td><td class="c-tag">${tag}</td><td class="c-del"><button class="x" type="button" data-del="${i}" aria-label="Remove port">×</button></td></tr>`;
     }).join("");
     const n = [...bad.values()].filter((v) => v === "fix").length;
     const st = $("#mapStatus");
