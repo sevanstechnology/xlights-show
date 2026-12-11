@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show Doctor · AI help for xLights, FPP and Home Assistant</title>
+<meta name="description" content="Free AI help for your light show: map pixels, find channel overlaps, check your xLights files, and get a sequence fitted to your props.">
+<meta property="og:title" content="Show Doctor · AI help for your light show">
+<meta property="og:description" content="Free help with xLights, FPP, pixel controllers and Home Assistant, from the Blossom Time Show.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sevans.io/xlights/help/">
+<meta property="og:image" content="https://sevans.io/assets/brand/og-image-1200x630.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D17">
+<link rel="canonical" href="https://sevans.io/xlights/help/">
+<link rel="icon" href="https://sevans.io/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="https://sevans.io/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="https://sevans.io/assets/apple-touch-icon-180.png">
+<link rel="preload" href="https://sevans.io/assets/fonts/space-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://sevans.io/assets/site.css">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap row">
+    <a class="brand" href="https://sevans.io/" aria-label="Sevans Technology home"><img src="https://sevans.io/assets/sevans-logo-dark.svg" alt="Sevans Technology" width="382" height="120"></a>
+    <nav id="nav" aria-label="Show Doctor">
+      <a href="/xlights/">The show</a><a href="#tools">Tools</a><a href="#workshop">Workshop</a><a href="#fixes">Real fixes</a><a href="#plugins">Plugins</a><a href="#give">Say thanks</a>
+    </nav>
+    <a class="btn primary sm" href="#workshop">Get help</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="sd-hero">
+  <div class="wrap">
+    <div class="sd-bulbs" id="bulbs" aria-hidden="true"></div>
+    <div class="eyebrow">For fellow light-show builders</div>
+    <h1>Show <em>Doctor</em></h1>
+    <p class="sd-lede">Free AI help for your display. Map pixels, find channel overlaps, check your xLights files, and work out why FPP, your controllers or Home Assistant won't behave. It's the same help that got the Blossom Time Show running.</p>
+    <div class="sd-row sd-center">
+      <a class="btn primary" href="#tools">Start a checkup</a>
+      <a class="btn ghost" href="#workshop">Ask the workshop</a>
+    </div>
+    <div class="sd-pills">
+      <span><b>xLights</b> layouts &amp; sequences</span>
+      <span><b>FPP</b> players &amp; remotes</span>
+      <span><b>WLED</b> · Falcon · Kulp · HinksPix</span>
+      <span><b>Home Assistant</b> automations</span>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+<div class="wrap">
+  <div class="eyebrow">The tools</div>
+  <h2>Pick what's wrong</h2>
+  <p class="sd-sub">Each tool reads what you give it, explains the problem in plain words, and suggests a fix you can check before you change anything.</p>
+
+  <div class="sd-tool">
+    <div class="sd-tabs" role="tablist">
+      <button class="sd-tab on" role="tab" data-p="map"><span class="ic">◉</span> Pixel Mapper<small>Ports, start channels, overlaps</small></button>
+      <button class="sd-tab" role="tab" data-p="chat"><span class="ic">✦</span> Troubleshooter<small>Ask about xLights, FPP, HA</small></button>
+      <button class="sd-tab" role="tab" data-p="cfg"><span class="ic">✓</span> Config Check<small>Check your show files</small></button>
+    </div>
+
+    <!-- PIXEL MAPPER -->
+    <div class="sd-pane on" id="p-map" role="tabpanel">
+      <div class="sd-grid2">
+        <div class="sd-card">
+          <div class="sd-row sd-between">
+            <div><h3>Your controller's ports</h3><div class="sd-muted sd-small">Type in each port, or start from the sample. Start channels are absolute, as xLights shows them.</div></div>
+            <span class="sd-tag" id="mapStatus"></span>
+          </div>
+          <div class="sd-chan" id="chan" aria-hidden="true"></div>
+          <div class="sd-axis"><span>ch 1</span><span id="axMid"></span><span id="axEnd"></span></div>
+          <div class="sd-tablewrap">
+          <table class="sd-table">
+            <thead><tr><th>Port</th><th>Prop</th><th>Pixels</th><th>Start ch</th><th>End ch</th><th></th><th></th></tr></thead>
+            <tbody id="ports"></tbody>
+          </table>
+          </div>
+          <div class="sd-row" style="margin-top:12px">
+            <button class="btn ghost sm" id="addPort" type="button">+ Add a port</button>
+            <label class="sd-small sd-muted">Channels per pixel
+              <select id="cpp"><option value="3">3 (RGB)</option><option value="4">4 (RGBW)</option></select></label>
+          </div>
+        </div>
+        <div>
+          <div class="sd-card">
+            <h3>Check the map</h3>
+            <p class="sd-muted sd-small">The channel maths is exact. Claude explains what's wrong and how to fix it in xLights.</p>
+            <div class="sd-row">
+              <button class="btn primary sm" id="fixBtn" type="button">✦ Check and suggest fixes</button>
+              <button class="btn ghost sm" id="applyBtn" type="button" hidden>Use the suggested channels</button>
+              <button class="btn ghost sm" id="resetBtn" type="button">Reset sample</button>
+            </div>
+            <div class="sd-ai" id="mapAi" aria-live="polite"><div class="who">Show Doctor</div><span class="sd-muted">Press the button and I'll check every port for overlaps and gaps.</span></div>
+          </div>
+          <div class="sd-card" style="margin-top:16px">
+            <h3>Finding a broken string?</h3>
+            <p class="sd-muted sd-small">In xLights, open <b>Tools → Test</b>, choose the controller, then light one channel at a time. Where the light stops is where to look: the connector before it, or that pixel.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TROUBLESHOOTER -->
+    <div class="sd-pane" id="p-chat" role="tabpanel">
+      <div class="sd-grid2">
+        <div>
+          <div class="sd-sys" id="sys">
+            <button class="on" data-s="xlights" type="button">xLights</button>
+            <button data-s="fpp" type="button">FPP</button>
+            <button data-s="ha" type="button">Home Assistant</button>
+            <button data-s="wled" type="button">WLED / controllers</button>
+          </div>
+          <div class="sd-chat" id="chat" aria-live="polite">
+            <div class="sd-bubble ai">Hi! Tell me what your show is doing, or not doing. Paste error messages or log lines, and I'll ask if I need more.</div>
+          </div>
+          <form class="sd-compose" id="chatForm">
+            <textarea id="msg" rows="2" maxlength="6000" placeholder="Describe the problem…  e.g. 'my matrix shows the picture upside down'"></textarea>
+            <button class="btn primary" id="send" type="submit">Ask</button>
+          </form>
+          <p class="sd-small sd-muted" id="chatLayoutNote">Tip: add your layout in <b>Config Check</b> first, and I'll use it to answer.</p>
+        </div>
+        <div>
+          <p class="sd-muted sd-small" style="margin-top:0">Common questions. Try one:</p>
+          <div class="sd-starters" id="starters"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG CHECK -->
+    <div class="sd-pane" id="p-cfg" role="tabpanel">
+      <div class="sd-grid2">
+        <div>
+          <label class="sd-drop" id="drop">
+            <input type="file" id="files" multiple accept=".xml" hidden>
+            <div class="sd-big">Drop your show files here</div>
+            <div class="sd-muted sd-small"><code>xlights_rgbeffects.xml</code> and <code>xlights_networks.xml</code>, from your xLights show folder</div>
+            <span class="btn ghost sm" style="margin-top:14px">Choose files</span>
+          </label>
+          <ul class="sd-filelist" id="fileList"></ul>
+          <div class="sd-row"><button class="btn primary sm" id="checkBtn" type="button" disabled>✓ Check my show</button></div>
+          <p class="sd-private"><b>Private by design.</b> Your files are read here in your browser. Only prop names, sizes, channels and controller settings are sent, never file paths or passwords, and nothing is kept after the check.</p>
+        </div>
+        <div class="sd-card">
+          <div class="sd-score">
+            <div class="sd-ring" id="ring" style="--p:0"><i id="scoreN">–</i></div>
+            <div><h3 id="scoreT">Show health</h3><div class="sd-muted sd-small" id="scoreS">Add your files to get a report.</div></div>
+          </div>
+          <div id="findings" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="ts" class="sd-ts"></div>
+</div>
+</section>
+
+<section id="workshop" class="sd-workshop">
+<div class="wrap">
+  <div class="eyebrow">Pixel Workshop</div>
+  <h2>Bring me your layout</h2>
+  <p class="sd-sub">Quick fixes come back right away. Bigger jobs, like fitting one of my sequences to your props or sequencing a song for your display, I finish by hand with my own tools, usually within a day.</p>
+
+  <ol class="sd-steps" id="wsSteps">
+    <li class="on"><span>1</span> What kind of help</li>
+    <li><span>2</span> Your layout</li>
+    <li><span>3</span> The details</li>
+    <li><span>4</span> Check and send</li>
+  </ol>
+
+  <div class="sd-card sd-wizard">
+    <div class="sd-step on" data-step="1">
+      <h3>What kind of help?</h3>
+      <div class="sd-kinds" id="kinds">
+        <label><input type="radio" name="kind" value="question" checked><span><b>Quick question</b>Anything about xLights, FPP, controllers or Home Assistant.<em>Answered now</em></span></label>
+        <label><input type="radio" name="kind" value="fix"><span><b>Fix my layout</b>Overlaps, wrong colors, props that stay dark, controllers that won't talk.<em>Answered now</em></span></label>
+        <label><input type="radio" name="kind" value="fit"><span><b>Fit a sequence to my props</b>One of the Blossom Time sequences, remapped to your prop names and sizes.<em>Within a day</em></span></label>
+        <label><input type="radio" name="kind" value="sequence"><span><b>Sequence a song</b>A first-draft sequence for your display, timed to the beat.<em>Within a day</em></span></label>
+      </div>
+    </div>
+    <div class="sd-step" data-step="2">
+      <h3>Your layout file</h3>
+      <p>It's called <code>xlights_rgbeffects.xml</code> and it's in your xLights show folder. It lists every prop, its size and its parts, so I don't need photos or measurements. <span class="sd-muted">Optional for quick questions.</span></p>
+      <label class="sd-drop sd-drop-sm" id="wsDrop">
+        <input type="file" id="wsFile" accept=".xml" hidden>
+        <div><b id="wsFileName">No file chosen yet</b><div class="sd-muted sd-small" id="wsFileInfo">Drop it here, or choose it</div></div>
+        <span class="btn ghost sm">Choose file</span>
+      </label>
+      <p class="sd-private"><b>Private by design.</b> Your file is read here in your browser. File paths (they can include your computer's user name) are cut down to bare file names before anything is sent.</p>
+    </div>
+    <div class="sd-step" data-step="3">
+      <h3>The details</h3>
+      <div class="sd-fields">
+        <label id="songField">Which song?<input id="wsSong" maxlength="120" placeholder="e.g. Carol of the Bells, Lindsey Stirling"></label>
+        <label class="sd-wide">What do you need?<textarea id="wsDetails" rows="5" maxlength="4000" placeholder="What's happening, what you've tried, and what you'd like it to do."></textarea></label>
+        <label>Your first name <span class="sd-muted">(optional)</span><input id="wsName" maxlength="60" autocomplete="given-name"></label>
+        <label>Email for updates <span class="sd-muted">(optional)</span><input id="wsContact" type="email" maxlength="120" autocomplete="email"></label>
+      </div>
+    </div>
+    <div class="sd-step" data-step="4">
+      <h3>Check and send</h3>
+      <dl class="sd-review" id="wsReview"></dl>
+      <div id="wsResult" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="sd-row sd-between sd-wiznav">
+    <button class="btn ghost" id="wsBack" type="button" hidden>← Back</button>
+    <span></span>
+    <button class="btn primary" id="wsNext" type="button">Next →</button>
+  </div>
+</div>
+</section>
+
+<section id="fixes">
+<div class="wrap">
+  <div class="eyebrow">From my own show</div>
+  <h2>Real fixes from the Blossom Time Show</h2>
+  <p class="sd-sub">Problems we hit building this year's display, and how Claude helped sort them out.</p>
+  <div class="sd-stories">
+    <div class="sd-card"><span class="sd-systag" style="color:#4cc9f0">xLights · WLED</span><h3>Roofline lit up in the wrong places</h3><p class="sd-muted sd-small">After adding controllers, two props shared the same start channel, so effects bled from one into the other.</p><p class="sd-fix"><b>Fix:</b> Claude read the layout file, found the overlap, and gave new start channels for every prop after it.</p></div>
+    <div class="sd-card"><span class="sd-systag" style="color:#E9B949">FPP</span><h3>Controllers out of sync with the player</h3><p class="sd-muted sd-small">FPP's output list no longer matched xLights after controllers got new addresses.</p><p class="sd-fix"><b>Fix:</b> A script now finds every controller on the network, gives each a fixed IP, and syncs the outputs to FPP.</p></div>
+    <div class="sd-card"><span class="sd-systag" style="color:#3ddc97">Home Assistant</span><h3>Show on at 4, off at 11, every night</h3><p class="sd-muted sd-small">We wanted the yard lights and the show schedule to work together without anyone pressing buttons.</p><p class="sd-fix"><b>Fix:</b> FPP show hooks tell Home Assistant when the show starts and stops, so the rest of the house follows.</p></div>
+    <div class="sd-card"><span class="sd-systag" style="color:#9d86ff">AI sequencing</span><h3>A first draft for every song</h3><p class="sd-muted sd-small">Sequencing 15 songs by hand takes weeks.</p><p class="sd-fix"><b>Fix:</b> An auto-sequencer finds the beats and sections, and Claude plans which props lead, so I start from a draft.</p></div>
+    <div class="sd-card"><span class="sd-systag" style="color:#E9B949">Imports</span><h3>Bought sequences that didn't fit</h3><p class="sd-muted sd-small">Sequences from other people use their prop names, so imports came in blank.</p><p class="sd-fix"><b>Fix:</b> Claude builds the import mapping from their prop names to mine, one song at a time.</p></div>
+    <div class="sd-card"><span class="sd-systag" style="color:#4cc9f0">Network</span><h3>Which controller is which?</h3><p class="sd-muted sd-small">A dozen controllers, and no idea which IP belonged to which prop.</p><p class="sd-fix"><b>Fix:</b> Each controller flashes in turn while a list is built of its name, IP and pixel count.</p></div>
+  </div>
+</div>
+</section>
+
+<section id="plugins">
+<div class="wrap">
+  <div class="eyebrow">Free FPP plugins</div>
+  <h2>Two plugins from the Blossom Time Show</h2>
+  <p class="sd-sub">Things I built for my own show, packaged so yours can use them too. Both install from FPP's Plugin Manager: open <b>Content Setup → Plugin Manager</b> and paste the plugin's address.</p>
+  <div class="sd-plugins">
+    <div class="sd-card">
+      <span class="sd-systag" style="color:#3ddc97">FPP 10 · Home Assistant friendly</span>
+      <h3>Smart Home Tools</h3>
+      <p class="sd-muted sd-small">Smart lights and plugs in your shows and playlists, over your own network with no cloud: Kasa and Tapo, WiZ, WLED, Govee, LIFX, Hue, Twinkly, Shelly, Tasmota and Yeelight. It finds your devices, follows them when they get a new IP, and gives them channels xLights can sequence.</p>
+      <div class="sd-copy"><code id="pSmart">https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-smarthome-tools/main/pluginInfo.json</code><button class="btn ghost sm" type="button" data-copy="pSmart">Copy</button></div>
+      <div class="sd-row"><span class="sd-tag ok">Free</span><a href="https://github.com/sevanstechnology/fpp-plugin-smarthome-tools" rel="noopener">Guide and code on GitHub ↗</a></div>
+    </div>
+    <div class="sd-card">
+      <span class="sd-systag" style="color:#9d86ff">FPP 6+ · No app needed</span>
+      <h3>Hepta Show Sync</h3>
+      <p class="sd-muted sd-small">Your show's music on every phone in the audience, in step with the lights, right in the browser. No FM transmitter or speakers, and FPP only connects outward. It's what plays the music on this site's show page.</p>
+      <div class="sd-copy"><code id="pSync">https://raw.githubusercontent.com/sevanstechnology/fpp-plugin-hepta-sync/main/pluginInfo.json</code><button class="btn ghost sm" type="button" data-copy="pSync">Copy</button></div>
+      <div class="sd-row"><span class="sd-tag ok">Free for one house</span><a href="/xlights/sync/">How it works and plans ↗</a></div>
+    </div>
+  </div>
+  <p class="sd-small sd-muted">Stuck installing one? Ask the Troubleshooter above. It knows both.</p>
+</div>
+</section>
+
+<section id="give">
+<div class="wrap">
+  <div class="sd-band">
+    <div>
+      <div class="eyebrow">Play it safe</div>
+      <h2>Good habits before you change anything</h2>
+      <ul class="sd-safe">
+        <li><b>Back up your show folder first.</b> xLights has File → Backup, and FPP has a backup page.</li>
+        <li><b>AI can be wrong.</b> Check suggested channels against your controller before you power up long strings.</li>
+        <li><b>Never paste passwords.</b> Show Doctor removes them, but it's best to leave them out.</li>
+        <li><b>Power and wiring are on you.</b> For fuses, injection and outdoor power, ask a qualified electrician.</li>
+      </ul>
+    </div>
+    <div class="sd-card sd-thanks">
+      <h3>Saved you an evening?</h3>
+      <p class="sd-muted sd-small">Show Doctor is free. Each answer costs a few cents in AI time, so a coffee keeps it running for the next person. Or give to the xLights team, who make the software our hobby runs on.</p>
+      <div class="sd-row sd-center">
+        <a class="btn primary" href="https://buymeacoffee.com/sevanstechnology" rel="noopener">Buy us a coffee ☕</a>
+        <a class="btn ghost" href="https://xlights.org/" rel="noopener">Donate to xLights ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p class="sd-badge" id="badge" hidden><i></i><span id="badgeText"></span></p>
+    <div class="legal" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span id="yr">2026</span> Sevans Technology. Show Doctor uses Claude by Anthropic. Not affiliated with or endorsed by xLights, FPP, Home Assistant or Anthropic.</span>
+      <span><a href="/xlights/">The show</a> · <a href="https://sevans.io/">sevans.io</a> · <a href="https://sevans.io/privacy">Privacy</a></span>
+    </div>
+  </div>
+</footer>
+<script src="help.js" defer></script>
+<script src="https://sevans.io/assets/site.js" defer></script>
+</body>
+</html>

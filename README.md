@@ -12,6 +12,7 @@ The Christmas light show page at **https://sevans.io/xlights/**, with **Hepta Sh
 | `/xlights/api/*` | Hepta Show Sync API (`src/hepta-sync.js`): clock, live timeline, songs, stats |
 | `/xlights/sdk/hepta-sync.js` | The player (`<hepta-sync-player show="blossom-time">`) and `HeptaSync` engine |
 | `/xlights/show/api/*` | Show info from `fpp/sevans-show-sync.sh` (schedule, playlist) |
+| `/xlights/help/` | **Show Doctor + Pixel Workshop**: AI help for other people's shows (`src/doctor.js`, API at `/xlights/doctor/api/*`) |
 
 ## Hepta Show Sync
 
@@ -39,6 +40,22 @@ MusicBrainz matches), Devices, Viewer stats, Usage & limits, Billing, Yard signs
 Find-a-show page with the display code and "shows near me": `/xlights/listen/`.
 
 Product pages are generated: edit `tools/build-sync-pages.py`, then `python3 tools/build-sync-pages.py`.
+
+## Show Doctor (`/xlights/help/`)
+
+Free AI help for other hobbyists, on Claude Opus 5.5 (`src/doctor.js`):
+- **Pixel Mapper:** port table -> exact overlap/gap maths in the Worker, Claude explains the fix.
+- **Troubleshooter:** streamed chat about xLights, FPP, WLED/controllers or Home Assistant.
+- **Config Check:** `xlights_rgbeffects.xml` / `xlights_networks.xml` are summarised *in the browser* (names, sizes,
+  channels, controllers; no paths or passwords) and Claude returns graded findings.
+- **Pixel Workshop:** 4-step request. Quick questions are answered at once; "fit a sequence to my props" and
+  "sequence a song" go in a queue. Work it with `python tools/workshop.py list | show <id> | reply <id> "..." --link <url>`
+  (signs in with the show key in `XLIGHTS_SHOW_KEY`). Visitors follow their request at `/xlights/help/request/?id=...`.
+
+Setup: `npx wrangler secret put ANTHROPIC_API_KEY`. Limits in `wrangler.jsonc`: `DOCTOR_DAILY_USD` (daily spend cap,
+default $5), `DOCTOR_IP_DAILY` (AI requests per visitor per day), the `DOCTOR_RL` rate limit (8 a minute per visitor),
+and `WORKSHOP_OPEN`. Optional `TURNSTILE_SECRET` turns on the "Am I human?" check. The `DoctorDesk` Durable Object
+(migration `show-doctor-v1`) keeps the spend ledger and the workshop queue.
 
 ## Edit the show page
 

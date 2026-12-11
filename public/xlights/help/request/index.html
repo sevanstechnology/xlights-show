@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your workshop request · Show Doctor</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0D17">
+<link rel="icon" href="https://sevans.io/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://sevans.io/assets/site.css">
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap row">
+    <a class="brand" href="https://sevans.io/" aria-label="Sevans Technology home"><img src="https://sevans.io/assets/sevans-logo-dark.svg" alt="Sevans Technology" width="382" height="120"></a>
+    <nav id="nav" aria-label="Show Doctor"><a href="/xlights/">The show</a><a href="/xlights/help/">Show Doctor</a></nav>
+    <a class="btn primary sm" href="/xlights/help/#workshop">New request</a>
+  </div>
+</header>
+<main id="main">
+<section>
+  <div class="wrap" style="max-width:820px">
+    <div class="eyebrow">Pixel Workshop</div>
+    <h2 id="title">Your request</h2>
+    <p class="sd-sub" id="sub">Loading…</p>
+    <div id="body"></div>
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const para = (t) => esc(t).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+  const id = new URLSearchParams(location.search).get("id") || "";
+  const STATUS = { queued: "In line", working: "Being worked on", done: "Done", answered: "Answered", closed: "Closed" };
+  if (!/^[a-z0-9]{20}$/.test(id)) { document.getElementById("sub").textContent = "This link isn't complete. Check you copied all of it."; return; }
+  fetch(`/xlights/doctor/api/request/${id}`).then((r) => r.ok ? r.json() : Promise.reject()).then((r) => {
+    document.getElementById("title").textContent = r.kindLabel + (r.song ? `: ${r.song}` : "");
+    document.getElementById("sub").innerHTML = `<span class="sd-tag ${r.status === "done" || r.status === "answered" ? "ok" : "check"}">${esc(STATUS[r.status] || r.status)}</span>
+      <span class="sd-muted sd-small">Sent ${new Date(r.created).toLocaleString()}${r.updated !== r.created ? ` · updated ${new Date(r.updated).toLocaleString()}` : ""}</span>`;
+    let h = "";
+    if (r.reply || r.link) h += `<div class="sd-card" style="margin-bottom:16px"><h3>From Scott</h3>${para(r.reply)}${r.link ? `<p><a class="btn primary sm" href="${esc(r.link)}" rel="noopener">Download your files</a></p>` : ""}</div>`;
+    if (r.answer) h += `<div class="sd-ai"><div class="who">Show Doctor's first answer</div>${para(r.answer)}</div>`;
+    document.getElementById("body").innerHTML = h;
+  }).catch(() => { document.getElementById("sub").textContent = "I couldn't find that request. It may have been closed."; });
+})();
+</script>
+</body>
+</html>
