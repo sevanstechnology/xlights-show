@@ -61,7 +61,7 @@
 <div class="top"><a href="/xlights/#playlist">← Back to the playlist</a><span class="sp"></span><a href="/xlights/#listen-now">Listen to the show</a></div>
 
 <header class="hero">
-  <div class="strand" aria-hidden="true"><i style="--c:#ff4d5e;--d:0s"></i><i style="--c:#3ccf7e;--d:.4s"></i><i style="--c:#E9B949;--d:.8s"></i><i style="--c:#5ab0ff;--d:1.2s"></i><i style="--c:#b9a8ff;--d:1.6s"></i><i style="--c:#ff4d5e;--d:2s"></i><i style="--c:#3ccf7e;--d:.6s"></i><i style="--c:#E9B949;--d:1.4s"></i></div>
+  <div class="xl-hero-strip" data-xl-strip></div>
   <div class="eyebrow">The Christmas story</div>
   <h1>The Light <em>Has Come</em></h1>
   <p class="lead">Behind every light in this show is the reason we celebrate: God kept His promise and sent His Son. Here is the story, told from the Bible in eight scenes.</p>
@@ -197,6 +197,6 @@
   document.getElementById("toc").innerHTML = SCENES.map((s, i) => `<a href="#${s.id}">${i + 1}. ${esc(s.title)}</a>`).join("");
 })();
 </script>
-<script src="/xlights/lights.js" defer data-strips="main .close, main .church"></script>
+<script src="/xlights/lights.js" defer></script>
 </body>
 </html>
