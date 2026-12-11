@@ -24,8 +24,8 @@ code { background: #0a0c16; border: 1px solid var(--sd-line); padding: 1px 6px; 
 .sd-pills b { color: var(--text); font-weight: 600; }
 
 .sd-tool { background: var(--ink-2, #0f1222); border: 1px solid var(--sd-line); border-radius: 20px; overflow: hidden; }
-.sd-tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--sd-line); background: var(--sd-panel); overflow-x: auto; }
-.sd-tab { flex: 1; min-width: 170px; background: none; border: 0; color: var(--muted); padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left; font: 600 15px var(--body); }
+.sd-tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--sd-line); background: var(--sd-panel); }
+.sd-tab { flex: 1; min-width: 0; background: none; border: 0; color: var(--muted); padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left; font: 600 15px var(--body); }
 .sd-tab small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
 .sd-tab.on { background: var(--ink-2, #0f1222); color: var(--text); box-shadow: inset 0 0 0 1px var(--sd-line); }
 .sd-tab.on .ic { color: var(--gold); }
@@ -36,12 +36,12 @@ code { background: #0a0c16; border: 1px solid var(--sd-line); padding: 1px 6px; 
 .sd-card { background: var(--sd-panel); border: 1px solid var(--sd-line); border-radius: 16px; padding: 20px; }
 .sd-card h3 { font: 600 17px var(--head); margin: 0 0 4px; }
 
-.sd-tablewrap { overflow-x: auto; margin-top: 14px; }
-.sd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sd-tablewrap { margin-top: 14px; }
+.sd-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .sd-table th { color: var(--muted); font-weight: 600; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 6px; border-bottom: 1px solid var(--sd-line); }
-.sd-table td { padding: 6px; border-bottom: 1px solid #1d2236; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sd-table input { background: #0a0c16; border: 1px solid var(--sd-line); color: var(--text); border-radius: 8px; padding: 6px 8px; font: 14px var(--body); width: 80px; }
-.sd-table input.prop { width: 150px; }
+.sd-table td { padding: 6px; border-bottom: 1px solid #1d2236; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-table input { background: #0a0c16; border: 1px solid var(--sd-line); color: var(--text); border-radius: 8px; padding: 6px 8px; font: 14px var(--body); width: 100%; min-width: 0; box-sizing: border-box; }
+.sd-table input.prop { width: calc(100% - 16px); }
 .sd-table tr.bad td { background: rgba(255, 93, 115, .08); }
 .sd-table tr.fixed td { background: rgba(61, 220, 151, .08); }
 .sd-table .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; }
@@ -62,7 +62,7 @@ select { background: #0a0c16; border: 1px solid var(--sd-line); color: var(--tex
 .sd-md ol, .sd-md ul { margin: 6px 0 8px; padding-left: 20px; }
 .sd-md li { margin-bottom: 4px; }
 .sd-md h4 { margin: 10px 0 4px; font: 600 15px var(--head); }
-.sd-md pre { background: #0a0c16; border: 1px solid var(--sd-line); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 12.5px; white-space: pre-wrap; }
+.sd-md pre { background: #0a0c16; border: 1px solid var(--sd-line); border-radius: 8px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .sd-sys { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .sd-sys button { border: 1px solid var(--sd-line); background: var(--sd-panel); color: var(--muted); border-radius: 999px; padding: 7px 14px; cursor: pointer; font: 600 13px var(--body); }
@@ -126,7 +126,7 @@ select { background: #0a0c16; border: 1px solid var(--sd-line); color: var(--tex
 .sd-fields input, .sd-fields textarea { background: #0a0c16; border: 1px solid var(--sd-line); border-radius: 10px; color: var(--text); padding: 10px 12px; font: 15px var(--body); font-weight: 400; }
 .sd-review { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 14px; margin: 0 0 16px; }
 .sd-review dt { color: var(--muted); }
-.sd-review dd { margin: 0; white-space: pre-wrap; }
+.sd-review dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 .sd-wiznav { margin-top: 16px; }
 
 .sd-stories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -147,9 +147,38 @@ select { background: #0a0c16; border: 1px solid var(--sd-line); color: var(--tex
 @media (max-width: 800px) { .sd-plugins { grid-template-columns: 1fr } }
 .sd-plugins h3 { margin: 8px 0 6px; }
 .sd-copy { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
-.sd-copy code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+.sd-copy code { flex: 1; min-width: 0; white-space: normal; word-break: break-all; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
 /* site.css styles .btn on links; <button> elements also need the browser's own button background cleared */
 button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 button.btn.ghost { background: transparent; color: var(--text); }
 button.btn:disabled { opacity: .55; cursor: default; }
 .sd-plugins > *, .sd-grid2 > *, .sd-stories > * { min-width: 0; }
+
+/* Port table: fixed columns that always fit, no sideways scrolling */
+.sd-table col.w-port { width: 13% } .sd-table col.w-prop { width: 31% } .sd-table col.w-px { width: 14% }
+.sd-table col.w-start { width: 15% } .sd-table col.w-end { width: 10% } .sd-table col.w-tag { width: 12% } .sd-table col.w-del { width: 5% }
+.sd-table th, .sd-table td { padding-left: 4px; padding-right: 4px; }
+.sd-table input[type=number] { padding: 6px 4px 6px 7px; -moz-appearance: textfield; }
+.sd-table input[type=number]::-webkit-inner-spin-button { opacity: .4; margin-left: 2px; }
+.sd-table .c-tag .sd-tag { padding: 2px 6px; }
+.sd-table .c-del { text-align: center; padding-left: 0; padding-right: 0; overflow: visible; }
+.sd-table .x { padding: 0 2px; }
+.sd-table .lbl { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sd-tab { overflow-wrap: normal; }
+/* Phones: each port becomes a small two-line card */
+@media (max-width: 620px) {
+  .sd-table colgroup, .sd-table thead { display: none; }
+  .sd-table, .sd-table tbody { display: block; }
+  .sd-table tr { display: grid; grid-template-columns: 64px 1fr 1fr auto 28px; grid-template-areas: "port prop prop prop del" "px start end tag tag"; gap: 6px; padding: 10px 6px; border-bottom: 1px solid #1d2236; align-items: center; }
+  .sd-table td { display: block; border: 0; padding: 0; overflow: visible; }
+  .sd-table .c-port { grid-area: port } .sd-table .c-prop { grid-area: prop } .sd-table .c-del { grid-area: del }
+  .sd-table .c-px { grid-area: px } .sd-table .c-start { grid-area: start } .sd-table .c-end { grid-area: end; font-size: 13px; color: var(--muted) }
+  .sd-table .c-tag { grid-area: tag; justify-self: end }
+  .sd-table .lbl { display: inline; }
+  .sd-table .c-port::before, .sd-table .c-px::before, .sd-table .c-start::before { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
+  .sd-table .c-port::before { content: "Port" } .sd-table .c-px::before { content: "Pixels" } .sd-table .c-start::before { content: "Start ch" }
+  .sd-table .c-prop, .sd-table .c-end, .sd-table .c-tag, .sd-table .c-del { align-self: end; }
+  .sd-tab small { display: none; }
+  .sd-tab { padding: 10px 4px; font-size: 13px; text-align: center; }
+}
