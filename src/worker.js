@@ -5,11 +5,14 @@
 //   GET  /xlights/show/api/show    -> the latest show info (playlist, schedule, on/off, now playing) for the page
 //   POST /xlights/show/api/update  -> FPP sends that info here every minute (fpp/sevans-show-sync.sh)
 //
+// /xlights/doctor/api/* is Show Doctor and the Pixel Workshop (src/doctor.js), the AI help page at /xlights/help/.
+//
 // FPP only ever calls out to this endpoint; nothing on the internet can reach FPP.
 // The update key lives only on FPP; this Worker keeps just its SHA-256 (UPDATE_KEY_SHA256 in wrangler.jsonc).
 
 import { handleSync, SYNC_PREFIX, Show } from "./hepta-sync.js";
-export { Show };
+import { handleDoctor, DOCTOR_PREFIX, DoctorDesk } from "./doctor.js";
+export { Show, DoctorDesk };
 
 const SHOW = "/xlights/show/api/show";
 const UPDATE = "/xlights/show/api/update";
@@ -17,9 +20,11 @@ const STALE_MS = 6 * 60 * 1000; // FPP sends every minute; after 6 minutes of si
 const HEARTBEAT_MS = 3 * 60 * 1000; // unchanged info is re-saved at most every 3 minutes (keeps KV writes well under the free daily limit)
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith(SYNC_PREFIX)) return handleSync(req, env);
+    // Show Doctor + Pixel Workshop (src/doctor.js): AI help for other people's shows
+    if (url.pathname.startsWith(DOCTOR_PREFIX)) return handleDoctor(req, env, ctx);
     // short show link for QR codes and yard signs: /xlights/s/<show code> -> that show's page
     const sm = url.pathname.match(/^\/xlights\/s\/([a-z0-9-]{2,60})\/?$/);
     if (sm) {

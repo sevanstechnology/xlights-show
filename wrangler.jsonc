@@ -13,15 +13,18 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/xlights/api/*", "/xlights/show/*", "/xlights/s/*"],
+    "run_worker_first": ["/xlights/api/*", "/xlights/show/*", "/xlights/s/*", "/xlights/doctor/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
   // live show info sent by FPP (fpp/sevans-show-sync.sh), and the songs Hepta Sync plays on phones
   "kv_namespaces": [{ "binding": "SHOW_KV", "id": "9db8ee6dea864d73b755e62c3e08ea52" }],
   // Hepta Sync: one Durable Object per show holds the live timeline and the phones listening
-  "durable_objects": { "bindings": [{ "name": "SHOWS", "class_name": "Show" }] },
-  "migrations": [{ "tag": "hepta-sync-v1", "new_sqlite_classes": ["Show"] }],
+  // Show Doctor: one DoctorDesk keeps the daily AI budget, per-visitor counts and the Pixel Workshop queue
+  "durable_objects": { "bindings": [{ "name": "SHOWS", "class_name": "Show" }, { "name": "DOCTOR", "class_name": "DoctorDesk" }] },
+  "migrations": [{ "tag": "hepta-sync-v1", "new_sqlite_classes": ["Show"] }, { "tag": "show-doctor-v1", "new_sqlite_classes": ["DoctorDesk"] }],
+  // Show Doctor: at most 8 AI requests a minute from one visitor (Workers rate limiting; namespace_id is any number unique to this account)
+  "ratelimits": [{ "name": "DOCTOR_RL", "namespace_id": "4201", "simple": { "limit": 8, "period": 60 } }],
   "vars": {
     // SHA-256 of the key FPP sends. The key itself is only on FPP. To change it: make a new key,
     // put its sha256 here, and paste the key into the script and the Hepta Sync plugin on FPP.
@@ -29,9 +32,17 @@
     // Hepta Sync show code (FPP plugin "Show code") and the name phones show until FPP sends one
     "SYNC_SHOW": "blossom-time",
     "SYNC_SHOW_NAME": "Blossom Time Show",
-    "SYNC_MAX_LISTENERS": "2000"
+    "SYNC_MAX_LISTENERS": "2000",
+    // Show Doctor (/xlights/help/): most it may spend on Claude per day (UTC), AI requests per visitor per day,
+    // and whether the Pixel Workshop takes new requests. Needs the secret ANTHROPIC_API_KEY (wrangler secret put ANTHROPIC_API_KEY).
+    // Optional: TURNSTILE_SECRET turns on the "Am I human?" check with this site key (Turnstile widget "Sevans sites").
+    "DOCTOR_DAILY_USD": "5",
+    "DOCTOR_IP_DAILY": "40",
+    "WORKSHOP_OPEN": "true",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGY_grKIXa4bhGB6"
     // optional secret SYNC_HUB_KEY (wrangler secret put SYNC_HUB_KEY, same value in sevans-io): an extra check on
     // Sevans Account's calls to /xlights/api/internal/*
+    // tools/workshop.py signs in with the show key (UPDATE_KEY_SHA256), or set WORKSHOP_KEY_SHA256 to give it its own key
   },
   "observability": { "enabled": true }
 }
