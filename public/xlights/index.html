@@ -80,12 +80,15 @@
   .fm b { color: var(--text); font-family: var(--head); }
 
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
-  .how li { list-style: none; background: #fff; border: 1px solid var(--paper-line); border-radius: 16px; padding: 26px 24px; counter-increment: s; }
+  /* Night mode: people read this page outside in the dark, so the light "paper" sections stay dark too */
+  section.paper { --paper: #0e1120; --paper-2: #151a2e; --paper-ink: #F5F7FA; --paper-muted: #c3c9d6; --paper-line: #262c44; background: var(--paper); color: var(--paper-ink); }
+  section.paper .eyebrow { color: #b9a8ff; }
+  .how li { list-style: none; background: var(--paper-2); border: 1px solid var(--paper-line); border-radius: 16px; padding: 26px 24px; counter-increment: s; }
   .how li::before { content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--head); font-weight: 600; margin-bottom: 14px; }
   .how h3 { font-size: 20px; margin-bottom: 6px; }
   .how p { margin: 0; color: var(--paper-muted); font-size: 16px; }
   .apps { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
-  .apps .btn.ghost { border-color: var(--paper-line); color: var(--paper-ink); background: #fff; }
+  .apps .btn.ghost { border-color: var(--paper-line); color: var(--paper-ink); background: transparent; }
   .apps .btn.ghost:hover { border-color: var(--paper-ink); }
   .tips { margin: 28px auto 0; max-width: 640px; color: var(--paper-muted); font-size: 15.5px; text-align: center; }
 
