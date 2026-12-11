@@ -80,8 +80,6 @@
   }
 
   // ------------------------------------------------------------ hero bulbs + tabs
-  const bc = ["#ff5d73", "#E9B949", "#3ddc97", "#4cc9f0", "#9d86ff", "#ff9f43", "#ff5d73", "#3ddc97", "#E9B949"];
-  $("#bulbs").innerHTML = bc.map((c, i) => `<span style="background:${c};box-shadow:0 0 14px ${c};animation-delay:${i * 0.27}s"></span>`).join("");
   $$(".sd-tab").forEach((t) => t.addEventListener("click", () => {
     $$(".sd-tab").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); });
     $$(".sd-pane").forEach((p) => p.classList.toggle("on", p.id === "p-" + t.dataset.p));
