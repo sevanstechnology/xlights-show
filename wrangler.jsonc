@@ -44,5 +44,8 @@
     // Sevans Account's calls to /xlights/api/internal/*
     // tools/workshop.py signs in with the show key (UPDATE_KEY_SHA256), or set WORKSHOP_KEY_SHA256 to give it its own key
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // pull request builds run "wrangler preview", which stops without this block. Empty on purpose: a preview gets none of the
+  // live show's data (SHOW_KV, SHOWS, DOCTOR)
+  "previews": {}
 }
