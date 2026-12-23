@@ -455,7 +455,7 @@
           <button class="choice" data-add="other" aria-pressed="${addType === "other"}"><b>xSchedule, Light-O-Rama, screen or timecode</b><small>connectors in development</small></button>
           ${addType === "local" ? `<label class="lbl" style="margin-top:6px">Plugin Manager address</label><div class="copy"><input type="text" readonly value="${PLUGIN_URL}" id="pluginUrl"><button class="btn sm" id="copyPlugin">${I("copy")}</button></div>
             <div class="hint">FPP › Content Setup › Plugin Manager: paste, load, <b>Install</b>. Then enter show code <b class="mono">${SHOW}</b> and your show key from <a href="https://my.sevans.io/#/showsync" target="_blank">my.sevans.io › Light shows</a>.</div>`
-          : `<div class="note">${I("info")}<span>Not available yet. <a href="mailto:hello@sevans.io?subject=Hepta%20Sync%20${addType === "cloud" ? "cloud%20player" : "connectors"}">Tell us</a> what you'd use and we'll let you know.</span></div>`}
+          : `<div class="note">${I("info")}<span>Not available yet. <a href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Sync%20${addType === "cloud" ? "cloud%20player" : "connectors"}">Tell us</a> what you'd use and we'll let you know.</span></div>`}
           <div class="mono" style="color:var(--gold);font-size:.76rem;margin-top:12px">// 1 of 1 source slots used</div>
         </div>
         <div class="card"><div class="label-mono">Types</div>
@@ -654,7 +654,7 @@
     <div class="page-head"><div><h1>Yard signs</h1><div class="sub">Get visitors from the street to your show page.</div></div></div>
     <div class="card"><h2>Your show link</h2><p class="muted" style="margin:4px 0 14px">Put this link (as a QR code) and your display code on a sign by the street. Visitors can also open <b>sevans.io/xlights/listen</b> and tap "Find shows near me".</p>
       <div class="filebox"><dl style="margin:0"><dt>Show link</dt><dd><a href="${esc(link)}" target="_blank" class="mono" style="font-size:.85rem">${esc(link)}</a></dd><dt>Display code</dt><dd class="mono">${S.display && S.display.code ? esc(S.display.code) : 'Make one on the <a href="#display">Display</a> page'}</dd></dl></div>
-      <p class="muted" style="margin:14px 0 0">Weatherproof printed signs from Sevans Technology: <a href="mailto:hello@sevans.io?subject=Yard%20signs%20for%20${encodeURIComponent(SHOW)}">ask for a quote</a>.</p></div>`;
+      <p class="muted" style="margin:14px 0 0">Weatherproof printed signs from Sevans Technology: <a href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Yard%20signs%20for%20${encodeURIComponent(SHOW)}">ask for a quote</a>.</p></div>`;
     }
     return `
     <div class="page-head"><div><h1>Yard signs</h1><div class="sub">Get visitors from the street to your show page.</div></div>${isOriginal() ? `<a class="btn light" href="/xlights/sign.html" target="_blank">${I("box")} Print a sign</a>` : ""}</div>
@@ -663,7 +663,7 @@
         <div class="signcard" style="grid-template-columns:110px minmax(0,1fr)"><img src="/xlights/qr.svg" alt="QR code for sevans.io/lights" style="width:110px;height:110px"><div><b class="mono" style="font-size:1rem">sevans.io/lights</b><p>${S.display && S.display.code ? `Display code <b class="mono">${esc(S.display.code)}</b> · ` : ""}Opens your show page with the Listen button.</p></div></div>
         <div class="row" style="margin-top:14px"><a class="btn" href="/xlights/sign.html" target="_blank">Open the printable sign</a><a class="btn" href="/xlights/qr.svg" download="blossom-time-qr.svg">Download QR code</a></div></div>
       <div class="card"><h2>Printed weatherproof signs</h2><p class="muted" style="margin:4px 0 14px">24 × 18 in corrugated plastic with a metal stake, double-sided, printed by Sevans Technology with your QR code, message and colors.</p>
-        <a class="btn light" href="mailto:hello@sevans.io?subject=Hepta%20Sync%20yard%20signs&body=Show%3A%20${encodeURIComponent(S.show.name)}%0AHow%20many%3A%20%0ASize%20(24x18%20or%2036x24)%3A%20">Request signs</a></div>
+        <a class="btn light" href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Sync%20yard%20signs">Request signs</a></div>
     </div>
     <div class="card" style="margin-top:18px"><h2 style="margin-bottom:12px">Orders</h2><div class="empty"><b>No sign orders yet</b>Printed signs you order will show up here so you can follow them from printing to your door.</div></div>`;
   }

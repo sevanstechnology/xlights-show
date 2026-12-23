@@ -379,7 +379,7 @@ PRICING = f"""
   <div class="addons">
     <div class="card"><h3>Extra listens</h3><p>Business plans keep playing past their yearly listens: $20 for each extra 1,000, billed automatically.</p></div>
     <div class="card"><h3>Yard signs</h3><p>Weatherproof signs with your QR code, printed by Sevans Technology. Ask for a quote; paid plans save 10%.</p></div>
-    <div class="card"><h3>Churches &amp; events</h3><p>Drive-in services, walk-throughs, fireworks and touring shows priced per event or season, with a Sevans tech on site if you want one. <a href="mailto:hello@sevans.io?subject=Hepta%20Show%20Sync%20event">Talk to us</a>.</p></div>
+    <div class="card"><h3>Churches &amp; events</h3><p>Drive-in services, walk-throughs, fireworks and touring shows priced per event or season, with a Sevans tech on site if you want one. <a href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Show%20Sync%20event">Talk to us</a>.</p></div>
   </div>
 </div></section>
 <section class="paper"><div class="wrap">
@@ -541,22 +541,22 @@ DOWNLOADS = f"""
   <div class="card"><div>
     <h3>xSchedule connector <span class="badge dev">In development</span></h3>
     <p>For shows run by xSchedule or xLights on Windows. Follows the show through FPP-style MultiSync, so xSchedule stays in charge.</p>
-  </div><a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Show%20Sync%20xSchedule%20connector">Get notified</a></div>
+  </div><a class="btn s" href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Show%20Sync%20xSchedule%20connector">Get notified</a></div>
 
   <div class="card"><div>
     <h3>Light-O-Rama connector <span class="badge dev">In development</span></h3>
     <p>A small Windows app that follows LOR's show and sends the right song to phones.</p>
-  </div><a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Show%20Sync%20Light-O-Rama%20connector">Get notified</a></div>
+  </div><a class="btn s" href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Show%20Sync%20Light-O-Rama%20connector">Get notified</a></div>
 
   <div class="card"><div>
     <h3>Timecode bridge <span class="badge dev">In development</span></h3>
     <p>Make MTC or LTC timecode locked to the Hepta Show Sync clock, or follow your house timecode, for theaters, drones, fireworks and Bitfocus Companion setups.</p>
-  </div><a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Show%20Sync%20timecode">Get notified</a></div>
+  </div><a class="btn s" href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Show%20Sync%20timecode">Get notified</a></div>
 
   <div class="card"><div>
     <h3>Screen player <span class="badge dev">Planned</span></h3>
     <p>Turns a signage box or LED wall controller into a screen that plays video in step with the show and the phones.</p>
-  </div><a class="btn s" href="mailto:hello@sevans.io?subject=Hepta%20Show%20Sync%20screen%20player">Get notified</a></div>
+  </div><a class="btn s" href="/contact/?topic=question&amp;about=Hepta%20Show%20Sync&amp;note=Hepta%20Show%20Sync%20screen%20player">Get notified</a></div>
 </div></section>
 """
 
